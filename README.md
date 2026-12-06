@@ -24,6 +24,8 @@ smt_route/
   backend.py          验证后端状态标记和 Lean 退出状态
   analyze.py          命令行编排和后端调用
   batch.py            多声明分析、独立日志及结果汇总
+  Discover.lean       从 Lean 环境中读取模块定义
+  discover.py         生成待审阅的批量声明列表
   testing.py          后端失败后的有界具体输入生成与执行
 examples/
   DependencyCase.lean       主示例
@@ -39,6 +41,7 @@ tests/
   test_fallback.py    输入生成、回退执行及后端状态分离测试
   test_lake.py        Lake 环境、依赖构建与真实后端集成测试
   test_batch.py       批量输出一致性与端到端测试
+  test_discover.py    模块定义发现与批量接口测试
   expected_results.json  人工标注的预期结论和理由
   benchmark.py        全部标注案例的端到端运行与比较
 docs/                 设计和实验记录
@@ -98,6 +101,24 @@ python -m smt_route.analyze `
 
 不传 `--blaster-path` 时，仅生成目标并将后端状态记为 `not_run`，进程返回码为 `2`。配置后端时，返回 `0` 只表示最终没有 `error` / `not_run`；其中仍可能有 `unknown`，也可能是后端错误后由具体测试找到了反例。详情以每个结果和 `backend_status` 为准。
 
+## 发现模块中的定义
+
+先用项目的构建方式编译目标模块，然后从**已有编译产物**生成待审阅列表。例如在仓库根目录编译示例后：
+
+```powershell
+python -m smt_route.discover `
+  --lean (Get-Command lean).Source `
+  --project examples `
+  --lean-path examples `
+  --module DependencyCase `
+  --namespace DependencyCase `
+  --out sa-output/discover
+```
+
+`discovery.json` 列出候选、排除项和原因；`targets.json` 可在审阅后作为批量分析的 `--targets` 输入。发现范围为指定模块自身的 `def` / `abbrev`；不包括导入模块中的定义、定理或 `opaque`。工具会排除 Lean 标记的私有、内部及部分辅助名称，并记录无法以当前接口表示的名称；`--namespace` 可进一步筛选命名空间。安全性元数据会在候选中标明，unsafe 定义的具体测试回退仍会被禁止。
+
+候选列表**并非手写定义的精确清单**：某些自动生成的定义仍可能进入，部分有效但名称特殊的定义也会被排除。请先检查 `discovery.json` 和 `targets.json`；候选为空时不要直接交给批量入口。发现过程本身不重建模块或检查新鲜度，报告标记 `freshness: not_checked`。Lake 项目应先运行对应模块的 `lake build`，并在 Lake 环境下提供其搜索路径；如果发现后源码再变化，需要重新构建和发现。
+
 ## 批量分析
 
 按 [批量输入示例](examples/batch_targets.json) 列出要分析的模块和完整声明名，再运行：
@@ -117,7 +138,7 @@ python -m smt_route.batch `
 
 也可用 `--lake` 代替 `--source-root`；Lake 模式限定 `--jobs 1`，避免并发构建同一工作区。每个目标有独立目录和运行日志；`batch.json` 按输入顺序列出参数名、结果、来源和未解决原因，并分别统计声明和目标状态。工具检查目标和结果是否一一匹配；缺失结果、进程失败或声明不存在记为 `failed`，不会当作性质为假。声明状态 `complete` 只表示其目标均有 `valid` 或 `falsified` 结果，并不表示所有性质成立。退出码 `0` 表示全部声明已判定，`1` 表示存在执行失败，`2` 表示没有执行失败但存在未解决目标。
 
-`--case-timeout` 设置单声明进程的超时，默认 900 秒；在部分操作系统上，超时终止该进程并不保证其启动的所有子进程同时退出。当前仍需人工列举声明，尚不能自动发现整个项目的待分析定义。
+`--case-timeout` 设置单声明进程的超时，默认 900 秒；在部分操作系统上，超时终止该进程并不保证其启动的所有子进程同时退出。可以先按上述方式发现单个模块的候选；尚不能自动遍历整个项目，也不能保证候选全部为手写定义。
 
 ## 输出和可信边界
 

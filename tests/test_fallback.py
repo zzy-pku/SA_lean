@@ -52,6 +52,22 @@ class CandidateGenerationTest(unittest.TestCase):
         with self.assertRaises(Unsupported):
             values_for_type("Nat → Nat → Nat → Nat → Nat")
 
+    def test_structured_shapes_reject_unknown_even_if_printed_type_looks_supported(self):
+        goal = {"kind": "always_true", "comparison": "ordinary", "definition_safe": True,
+                "binders": [{**binder("x", "Nat"), "type_shape": {"kind": "unknown"}}]}
+        with self.assertRaises(Unsupported):
+            generate_cases(goal, 5)
+
+    def test_structured_nested_container_and_alias(self):
+        shape = {"kind": "list", "element": {"kind": "option", "element": {"kind": "base", "name": "Nat"}}}
+        goal = {"kind": "independent", "parameter_index": 0, "comparison": "ordinary", "definition_safe": True,
+                "binders": [{**binder("x", "Alias"), "type_shape": shape},
+                            {**binder("alt", "Alias"), "type_shape": shape}]}
+        cases = generate_cases(goal, 8)
+        self.assertGreater(len(cases), 0)
+        self.assertIn("List", cases[0]["left"][0])
+        self.assertIn("Option", cases[0]["right"][0])
+
     def test_timeout_and_missing_marker_never_create_a_result(self):
         goal = {"kind": "independent", "declaration": "Example.f", "parameter_index": 0,
                 "comparison": "ordinary", "universe_parameters": [], "is_predicate": False,
@@ -157,7 +173,7 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
         self.assertGreater(result["testing"]["tested"], 0)
 
     def test_unsupported_inputs_preserve_backend_error(self):
-        code, _, results = self.run_tool("listLength", ["valid", "error"])
+        code, _, results = self.run_tool("arrayLength", ["valid", "error"])
         self.assertEqual(code, 2)
         self.assertEqual(results[1]["status"], "error")
         self.assertEqual(results[1]["backend_status"], "error")
@@ -195,7 +211,7 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),
                          "set SA_BLASTER and SA_Z3 for real backend fallback")
     def test_real_backend_error_and_concrete_witness(self):
-        for name in ("indexedCall", "indexedHigher", "indexedHigherOrder"):
+        for name in ("indexedCall", "indexedHigher", "indexedHigherOrder", "indexedList", "indexedOption", "indexedProduct", "indexedAlias"):
             with self.subTest(name=name):
                 out = self.temp / ("Falsified-" + name)
                 proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
@@ -210,7 +226,7 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
                 for result in results:
                     self.assertEqual((result["backend_status"], result["status"], result["result_source"]),
                                      ("error", "falsified", "concrete_testing"))
-                    self.assertEqual(result["testing"]["witness"]["outputs"], {"left": "0", "right": "1"})
+                    self.assertNotEqual(result["testing"]["witness"]["outputs"]["left"], result["testing"]["witness"]["outputs"]["right"])
                     self.assertIn("Fin", (out / result["log"]).read_text(encoding="utf-8"))
 
     @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),

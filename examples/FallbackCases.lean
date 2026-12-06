@@ -13,6 +13,7 @@ def genericHigherDifference (h : (Int → Nat) → Nat) : Nat := h (fun _ => 1) 
 def applyPredicate (p : Nat → Prop) : Prop := p 0
 def stable (_x : Nat) : Nat := 7
 def listLength (xs : List Nat) : Nat := xs.length
+def arrayLength (xs : Array Nat) : Nat := xs.size
 unsafe def unsafeId (x : Nat) : Nat := x
 def predicate (x : Int) : Prop := x = 0
 def indirectPredicate (x : Int) : Prop := predicate x ∨ x = 1
@@ -27,6 +28,20 @@ def indexedHigher (f : Nat → Nat) : Nat :=
   readIndex n ⟨n, Nat.lt_succ_self n⟩
 def indexedHigherOrder (h : (Nat → Nat) → Nat) : Nat :=
   let n := h (fun x => x + 1)
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+
+abbrev AliasedOptionList := List (Option Nat)
+def indexedList (xs : List Nat) : Nat :=
+  let n := xs.length
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+def indexedOption (x : Option Nat) : Nat :=
+  let n := x.getD 0
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+def indexedProduct (x : Nat × Bool) : Nat :=
+  let n := x.1
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+def indexedAlias (xs : AliasedOptionList) : Nat :=
+  let n := xs.length
   readIndex n ⟨n, Nat.lt_succ_self n⟩
 
 end FallbackCases

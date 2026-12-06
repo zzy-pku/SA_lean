@@ -69,12 +69,36 @@ def _parse_type(text: str):
     return ("base", text)
 
 
+def _shape_type(shape, depth=0):
+    if depth > 3 or not isinstance(shape, dict):
+        raise Unsupported("unsupported or deeply nested type shape")
+    kind = shape.get("kind")
+    if kind == "base" and set(shape) == {"kind", "name"} and shape["name"] in {"Nat", "Int", "Bool", "Prop"}:
+        return ("base", shape["name"])
+    if kind in {"list", "option"} and set(shape) == {"kind", "element"}:
+        return (kind, _shape_type(shape["element"], depth + 1))
+    if kind in {"arrow", "product"}:
+        fields = ("domain", "codomain") if kind == "arrow" else ("first", "second")
+        if set(shape) == {"kind", *fields}:
+            return (kind, *(_shape_type(shape[field], depth + 1) for field in fields))
+    raise Unsupported(f"no concrete generator for type shape {kind}")
+
+
 def _type_text(ty) -> str:
-    return ty[1] if ty[0] == "base" else f"({_type_text(ty[1])} → {_type_text(ty[2])})"
+    if ty[0] == "base":
+        return ty[1]
+    if ty[0] in {"list", "option"}:
+        return f"({'List' if ty[0] == 'list' else 'Option'} {_type_text(ty[1])})"
+    op = "→" if ty[0] == "arrow" else "×"
+    return f"({_type_text(ty[1])} {op} {_type_text(ty[2])})"
 
 
 def _type_depth(ty) -> int:
-    return 0 if ty[0] == "base" else 1 + max(_type_depth(ty[1]), _type_depth(ty[2]))
+    if ty[0] == "base":
+        return 0
+    if ty[0] in {"list", "option"}:
+        return 1 + _type_depth(ty[1])
+    return 1 + max(_type_depth(ty[1]), _type_depth(ty[2]))
 
 
 def _type_values(ty, depth: int = 0) -> list[str]:
@@ -82,6 +106,18 @@ def _type_values(ty, depth: int = 0) -> list[str]:
         raise Unsupported("function nesting depth exceeds generator limit")
     if ty[0] == "base":
         return ["True", "False"] if ty[1] == "Prop" else VALUES[ty[1]]
+    if ty[0] in {"list", "option"}:
+        if ty[1] == ("base", "Prop"):
+            raise Unsupported("container of propositions is not supported")
+        elements = _type_values(ty[1], depth + 1)[:2]
+        type_text = _type_text(ty)
+        if ty[0] == "option":
+            return [f"(none : {type_text})"] + [f"(some {x} : {type_text})" for x in elements]
+        return [f"([] : {type_text})"] + [f"([{x}] : {type_text})" for x in elements] + [f"([{', '.join(elements)}] : {type_text})"]
+    if ty[0] == "product":
+        left = _type_values(ty[1], depth + 1)[:2]
+        right = _type_values(ty[2], depth + 1)[:2]
+        return [f"(({a}, {b}) : {_type_text(ty)})" for a, b in _balanced_product([left, right], 4)]
     arg, result = ty[1], ty[2]
     result_values = _type_values(result, depth + 1)
     arg_text = _type_text(arg)
@@ -114,7 +150,14 @@ def _domains(binders: list[dict]) -> list[list[str]]:
     for binder in binders:
         if binder.get("binder_info") != "explicit":
             raise Unsupported("implicit, instance or missing binder metadata")
-        result.append(values_for_type(binder["type"]))
+        if "type_shape" not in binder:
+            result.append(values_for_type(binder["type"]))
+            continue
+        ty = _shape_type(binder["type_shape"])
+        if ty == ("base", "Prop"):
+            raise Unsupported("proposition-valued input requires a dedicated generator")
+        curated = next((values for name, values in VALUES.items() if "→" in name and _parse_type(name) == ty), None)
+        result.append(curated if curated is not None else _type_values(ty))
     return result
 
 

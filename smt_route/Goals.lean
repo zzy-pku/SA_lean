@@ -4,6 +4,27 @@ open Lean Meta Elab Command
 
 namespace SemanticAnalysis
 
+private partial def shape (e : Expr) (depth : Nat := 0) : MetaM Json := do
+  if depth > 8 then return Json.mkObj [("kind", toJson "depth_limit")]
+  let e ← whnf e
+  match e with
+  | .sort u =>
+      if u == Level.zero then return Json.mkObj [("kind", toJson "base"), ("name", toJson "Prop")]
+      return Json.mkObj [("kind", toJson "unknown")]
+  | .forallE _ a b _ =>
+      if b.hasLooseBVars then return Json.mkObj [("kind", toJson "dependent")]
+      return Json.mkObj [("kind", toJson "arrow"), ("domain", ← shape a (depth+1)), ("codomain", ← shape b (depth+1))]
+  | _ =>
+      let (f, args) := e.getAppFnArgs
+      if f == ``Nat then return Json.mkObj [("kind", toJson "base"), ("name", toJson "Nat")]
+      if f == ``Int then return Json.mkObj [("kind", toJson "base"), ("name", toJson "Int")]
+      if f == ``Bool then return Json.mkObj [("kind", toJson "base"), ("name", toJson "Bool")]
+      if f == ``List && args.size == 1 then return Json.mkObj [("kind", toJson "list"), ("element", ← shape args[0]! (depth+1))]
+      if f == ``Option && args.size == 1 then return Json.mkObj [("kind", toJson "option"), ("element", ← shape args[0]! (depth+1))]
+      if f == ``Prod && args.size == 2 then return Json.mkObj [("kind", toJson "product"), ("first", ← shape args[0]! (depth+1)), ("second", ← shape args[1]! (depth+1))]
+      return Json.mkObj [("kind", toJson "unknown")]
+
+
 private def emit (name kind : String) (index : Option Nat) (dependencies : Array String) (binders : Array Expr) (goal : Expr) (levels : List Name) (semantics : String := "ordinary") (solverGoal : Option Expr := none) (isPredicate : Bool := false) (isSafe : Bool := false) : MetaM Unit := do
   discard <| inferType goal
   let rendered ← withOptions (fun o => o.setBool `pp.fullNames true) do
@@ -16,7 +37,7 @@ private def emit (name kind : String) (index : Option Nat) (dependencies : Array
       | .implicit => "implicit"
       | .strictImplicit => "strict_implicit"
       | .instImplicit => "instance"
-    pure <| Json.mkObj [("name", toJson decl.userName.toString), ("type", toJson ty.pretty), ("binder_info", toJson bi)]
+    pure <| Json.mkObj [("name", toJson decl.userName.toString), ("type", toJson ty.pretty), ("binder_info", toJson bi), ("type_shape", ← shape decl.type)]
   let solverRendered ← match solverGoal with
     | some e => withOptions (fun o => o.setBool `pp.fullNames true) do
         discard <| inferType e

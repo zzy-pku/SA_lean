@@ -99,7 +99,7 @@ python -m smt_route.analyze `
 
 后端适配器直接读取 Lean-blaster 返回的结果，并输出带随机标识的结构化状态；不从路径、错误文字或 SMT 公式中的 `Valid` / `Falsified` 字符串推断结论。状态、进程退出码和 Lean 错误诊断不一致时按 `error` 处理。适配器构建失败也保留为后端错误，并可继续尝试具体测试回退；该适配器依赖前述固定 Lean-blaster 接口，升级时需重新验证。
 
-后端结果 `unknown` / `error` 时，默认运行有界具体测试寻找反例；如果找到，顶层状态为 `falsified`，并标记 `result_source: "concrete_testing"`，原后端状态保存在 `backend_status` / `backend_reason`。未找到反例或测试失败时保留原状态；后端 `valid` / `falsified` 则直接采用并标记 `result_source: "backend"`。详细范围、生成器、输出和限制见 [后端失败测试回退](docs/后端失败测试回退.md)。这是具体输入测试，不是完整 EGT，也不证明没有找到反例的性质。
+后端结果 `unknown` / `error` 时，默认运行有界具体测试寻找反例；如果找到，顶层状态为 `falsified`，并标记 `result_source: "concrete_testing"`，原后端状态保存在 `backend_status` / `backend_reason`。未找到反例或测试失败时保留原状态；后端 `valid` / `falsified` 则直接采用并标记 `result_source: "backend"`。目前具体输入生成覆盖基础数值、布尔值、部分函数模板，以及有限嵌套的列表、可选值、二元积和可归约类型别名，不支持任意类型。详细范围、生成器、输出和限制见 [后端失败测试回退](docs/后端失败测试回退.md)。这是具体输入测试，不是完整 EGT，也不证明没有找到反例的性质。
 
 独立性目标生成时，工具检查定义经过 Lean elaboration 后的实际函数体：如果待分析参数未出现在函数体中，且后续参数类型及返回类型不依赖该参数，可将该目标简化为 `True`。`goals.json` 保留原始 `goal`、候选 `solver_goal`，并以 `preprocessing: "unused_in_elaborated_body"` 标记该规则；`results.json` 的 `submitted_goal` 和 `preprocessing_applied` 记录实际送入后端的内容。附加 `--no-preprocess` 可将原始目标提交后端做对照。简化为 `True` 时 Lean-blaster 可以在优化阶段得出结果，Z3 不一定被调用；这不是归纳证明，也不是 Lean 证明证书。检查只使用真实内核表达式，不凭源码中递归传参的形式猜测参数是否无影响；不符合条件时保留原始目标。
 

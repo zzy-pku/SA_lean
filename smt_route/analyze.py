@@ -58,7 +58,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", required=True, help="path to the target Lean executable")
     parser.add_argument("--project", type=Path, required=True, help="Lean project root")
-    parser.add_argument("--source-root", type=Path, help="compile the requested module from this source root before analysis")
+    source_mode = parser.add_mutually_exclusive_group()
+    source_mode.add_argument("--source-root", type=Path, help="compile the requested module from this source root before analysis")
+    source_mode.add_argument("--lake", type=Path, help="Lake executable: build the module and dependencies before analysis")
+    parser.add_argument("--lake-timeout", type=int, default=300, help="seconds allowed for the Lake build")
     parser.add_argument("--module", required=True, type=valid_name)
     parser.add_argument("--decl", required=True, type=valid_name)
     parser.add_argument("--lean-path", action="append", default=[], help="extra Lean module directory; repeatable")
@@ -71,7 +74,7 @@ def main() -> int:
     parser.add_argument("--test-budget", type=int, default=32, help="maximum concrete test cases per failed goal")
     parser.add_argument("--test-timeout", type=int, default=30, help="seconds allowed for each concrete test run")
     args = parser.parse_args()
-    if args.timeout <= 0 or args.test_budget <= 0 or args.test_timeout <= 0:
+    if args.timeout <= 0 or args.test_budget <= 0 or args.test_timeout <= 0 or args.lake_timeout <= 0:
         parser.error("timeouts and --test-budget must be positive")
     project = args.project.resolve()
     if not project.is_dir():
@@ -95,7 +98,29 @@ def main() -> int:
     build = out / "build" / "smt_route"
     build.mkdir(parents=True)
     env = os.environ.copy()
-    paths = [str(out / "build"), *(str(Path(p).resolve()) for p in args.lean_path)]
+    lake_env = None
+    lake_vars = None
+    lake_paths = []
+    if args.lake:
+        lake = str(args.lake.resolve())
+        lake_env = os.environ.copy()
+        # Do not let inherited module paths shadow the workspace build.
+        lake_env.pop("LEAN_PATH", None)
+        lake_env.pop("LEAN_SRC_PATH", None)
+        lake_info = run([lake, "env"], cwd=project, env=lake_env, timeout=args.timeout)
+        if lake_info.returncode:
+            raise RuntimeError("lake env failed; check the project and Lake executable")
+        lake_vars = dict(line.split("=", 1) for line in lake_info.stdout.splitlines() if "=" in line)
+        if not lake_vars.get("LEAN_PATH") or not lake_vars.get("LEAN_GITHASH"):
+            raise RuntimeError("lake env did not provide LEAN_PATH and LEAN_GITHASH")
+        git_hash = run([lean, "--githash"], cwd=project, env=lake_env, timeout=args.timeout)
+        if git_hash.returncode or git_hash.stdout.strip() != lake_vars["LEAN_GITHASH"]:
+            raise RuntimeError("--lean and Lake use different Lean toolchains")
+        for key in ("LEAN_SYSROOT", "LEAN_SRC_PATH", "LEAN_AR", "LEAN_CC", "PATH", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
+            if key in lake_vars:
+                env[key] = lake_vars[key]
+        lake_paths = [path for path in lake_vars["LEAN_PATH"].split(os.pathsep) if path]
+    paths = [str(out / "build"), *lake_paths, *(str(Path(p).resolve()) for p in args.lean_path)]
     if args.blaster_path:
         if not (args.blaster_path.resolve() / "Blaster.olean").is_file():
             parser.error("--blaster-path must contain a compiled Blaster.olean")
@@ -105,7 +130,7 @@ def main() -> int:
         if not z3.is_file():
             parser.error("--z3 must point to an existing executable")
         env["PATH"] = str(z3.parent) + os.pathsep + env.get("PATH", "")
-    if env.get("LEAN_PATH"):
+    if not args.lake and env.get("LEAN_PATH"):
         paths.append(env["LEAN_PATH"])
     env["LEAN_PATH"] = os.pathsep.join(paths)
     version = run([lean, "--version"], cwd=project, env=env, timeout=args.timeout)
@@ -127,6 +152,25 @@ def main() -> int:
     def write_manifest():
         (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_manifest()
+    if args.lake:
+        manifest["target_build"] = {"mode": "lake", "lake": lake, "target": f"+{args.module}:olean",
+                                    "lean_githash": lake_vars["LEAN_GITHASH"], "status": "building"}
+        write_manifest()
+        try:
+            lake_build = run([lake, "build", f"+{args.module}:olean"], cwd=project,
+                             env=lake_env, timeout=args.lake_timeout)
+        except RuntimeError as exc:
+            (out / "lake-build.log").write_text(str(exc) + "\n", encoding="utf-8")
+            manifest["target_build"]["status"] = "error"
+            write_manifest()
+            raise RuntimeError("Lake build failed; see lake-build.log") from exc
+        (out / "lake-build.log").write_text(lake_build.stdout + lake_build.stderr, encoding="utf-8")
+        if lake_build.returncode:
+            manifest["target_build"]["status"] = "error"
+            write_manifest()
+            raise RuntimeError("Lake build failed; see lake-build.log")
+        manifest["target_build"]["status"] = "built"
+        write_manifest()
     compilation = run([lean, "-o", str(build / "Goals.olean"), str(ROOT / "Goals.lean")],
                       cwd=ROOT.parent, env=env, timeout=args.timeout)
     (out / "generator-build.log").write_text(compilation.stdout + compilation.stderr, encoding="utf-8")
@@ -185,9 +229,9 @@ def main() -> int:
     defining_module = next(iter(defining_modules))
     manifest["defining_module"] = defining_module
     write_manifest()
-    if args.source_root and defining_module != args.module:
+    if (args.source_root or args.lake) and defining_module != args.module:
         raise RuntimeError(f"declaration is defined in module {defining_module!r}, not the rebuilt module {args.module!r}; "
-                           "use its defining module with --source-root")
+                           "use its defining module when rebuilding the target")
     (out / "goals.json").write_text(json.dumps(goals, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     results = []
     for i, goal in enumerate(goals):

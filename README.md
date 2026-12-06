@@ -36,6 +36,7 @@ examples/
 tests/
   test_goals.py       目标生成、标注比较及可选后端集成测试
   test_fallback.py    输入生成、回退执行及后端状态分离测试
+  test_lake.py        Lake 环境、依赖构建与真实后端集成测试
   expected_results.json  人工标注的预期结论和理由
   benchmark.py        全部标注案例的端到端运行与比较
 docs/                 设计和实验记录
@@ -90,6 +91,8 @@ python -m smt_route.analyze `
 可增加 `--source-root examples`：工具先从该目录下与 `--module` 对应的 `.lean` 文件编译目标模块，编译产物放在输出目录并优先用于分析，不覆盖项目已有产物。例如模块 `Pkg.Example` 对应 `examples/Pkg/Example.lean`。`manifest.json` 的 `target_build` 记录源码和产物的 SHA-256 及构建状态，`target-build.log` 保存构建日志。源码在编译期间发生变化、编译失败或产物缺失时停止分析。工具会核查声明实际所属的模块；若它由其他模块转入，会停止并要求改用定义所在模块，避免把重编译转入模块误认为重编译了定义。`goals.json` 和 `manifest.json` 的 `defining_module` 记录实际定义模块；默认的已有产物模式仍可分析转入的定义。此选项只重新编译目标模块，不重建或验证它的依赖；请先用项目构建系统更新依赖。没有指定该选项时分析已有编译产物，工具不检查它是否与源码一致。
 
 将 `--decl` 改为 `DependencyCase.caller`，并使用另一个输出目录，可分析调用方。分析其他项目时，`--project` 指向其项目根，`--module` 和 `--decl` 指向目标，`--lean-path` 应包含已构建模块和所需依赖；也可在适当的 `lake env` 中提供项目环境。
+
+对于 Lake 项目，也可在分析命令中提供 `--lake (Get-Command lake).Source`。工具先调用 `lake build +模块名:olean` 构建目标模块及 Lake 管理的依赖，再采用 `lake env` 的工作区搜索路径；它会检查传入的 Lean 与 Lake 的工具链 Git 哈希一致。Lake 模式忽略继承的 `LEAN_PATH`，避免旧产物抢先被加载；必要的额外搜索目录仍可通过 `--lean-path` 指定，并排在 Lake 工作区路径之后。构建过程和结果分别记录在 `lake-build.log` 和 `manifest.json`，构建失败或超时会停止分析。`--lake-timeout` 控制构建超时（默认 300 秒），`--lake` 与 `--source-root` 二选一。Lake 使用项目自己的配置和缓存；它不会在此步骤更新包依赖，也不保证分析期间外部构建或源码不会再变化。
 
 不传 `--blaster-path` 时，仅生成目标并将后端状态记为 `not_run`，进程返回码为 `2`。配置后端时，返回 `0` 只表示最终没有 `error` / `not_run`；其中仍可能有 `unknown`，也可能是后端错误后由具体测试找到了反例。详情以每个结果和 `backend_status` 为准。
 
@@ -147,3 +150,5 @@ python -m tests.benchmark --lean $env:SA_LEAN --blaster-path $env:SA_BLASTER --z
 只运行函数结构案例时可附加 `--module StructureCases`；重复该参数可以选择多个模块。结构案例覆盖相同与不同分支、嵌套条件、`let` 算术抵消、`Option` 模式匹配、嵌套调用、结构递归、尾递归和相互递归。所有结论仅以当前测试定义为范围，不代表相应结构的任意程序都可求解。
 
 当前可复现的实用性缺口与案例见 [SMT 实用性缺口与案例](docs/SMT实用性缺口与案例.md)。设计背景见 [项目设计文档](docs/项目设计文档.md) 和 [实验设计与暂行约定](docs/实验设计与暂行约定.md)；旧文档中的复核与结果状态约定已被本 README 取代。
+
+Lake 集成测试还需将 `SA_LAKE` 指向 Lake 可执行文件，并设置上述 Lean、Lean-blaster 和 Z3 路径；然后运行 `python -m unittest tests.test_lake -v`。

@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "targets": [
+    {"module": "DependencyCase", "declaration": "DependencyCase.gate"},
+    {"module": "DependencyCase", "declaration": "DependencyCase.caller"}
+  ]
+}

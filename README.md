@@ -23,6 +23,7 @@ smt_route/
   Backend.lean        从固定版本 Lean-blaster 获取结构化结果
   backend.py          验证后端状态标记和 Lean 退出状态
   analyze.py          命令行编排和后端调用
+  batch.py            多声明分析、独立日志及结果汇总
   testing.py          后端失败后的有界具体输入生成与执行
 examples/
   DependencyCase.lean       主示例
@@ -37,6 +38,7 @@ tests/
   test_goals.py       目标生成、标注比较及可选后端集成测试
   test_fallback.py    输入生成、回退执行及后端状态分离测试
   test_lake.py        Lake 环境、依赖构建与真实后端集成测试
+  test_batch.py       批量输出一致性与端到端测试
   expected_results.json  人工标注的预期结论和理由
   benchmark.py        全部标注案例的端到端运行与比较
 docs/                 设计和实验记录
@@ -95,6 +97,27 @@ python -m smt_route.analyze `
 对于 Lake 项目，也可在分析命令中提供 `--lake (Get-Command lake).Source`。工具先调用 `lake build +模块名:olean` 构建目标模块及 Lake 管理的依赖，再采用 `lake env` 的工作区搜索路径；它会检查传入的 Lean 与 Lake 的工具链 Git 哈希一致。Lake 模式忽略继承的 `LEAN_PATH`，避免旧产物抢先被加载；必要的额外搜索目录仍可通过 `--lean-path` 指定，并排在 Lake 工作区路径之后。构建过程和结果分别记录在 `lake-build.log` 和 `manifest.json`，构建失败或超时会停止分析。`--lake-timeout` 控制构建超时（默认 300 秒），`--lake` 与 `--source-root` 二选一。Lake 使用项目自己的配置和缓存；它不会在此步骤更新包依赖，也不保证分析期间外部构建或源码不会再变化。
 
 不传 `--blaster-path` 时，仅生成目标并将后端状态记为 `not_run`，进程返回码为 `2`。配置后端时，返回 `0` 只表示最终没有 `error` / `not_run`；其中仍可能有 `unknown`，也可能是后端错误后由具体测试找到了反例。详情以每个结果和 `backend_status` 为准。
+
+## 批量分析
+
+按 [批量输入示例](examples/batch_targets.json) 列出要分析的模块和完整声明名，再运行：
+
+```powershell
+python -m smt_route.batch `
+  --lean (Get-Command lean).Source `
+  --project examples `
+  --source-root examples `
+  --targets examples/batch_targets.json `
+  --blaster-path ../Lean-blaster/.lake/build/lib/lean `
+  --z3 (Get-Command z3).Source `
+  --out sa-output/batch `
+  --jobs 2 `
+  --timeout 60
+```
+
+也可用 `--lake` 代替 `--source-root`；Lake 模式限定 `--jobs 1`，避免并发构建同一工作区。每个目标有独立目录和运行日志；`batch.json` 按输入顺序列出参数名、结果、来源和未解决原因，并分别统计声明和目标状态。工具检查目标和结果是否一一匹配；缺失结果、进程失败或声明不存在记为 `failed`，不会当作性质为假。声明状态 `complete` 只表示其目标均有 `valid` 或 `falsified` 结果，并不表示所有性质成立。退出码 `0` 表示全部声明已判定，`1` 表示存在执行失败，`2` 表示没有执行失败但存在未解决目标。
+
+`--case-timeout` 设置单声明进程的超时，默认 900 秒；在部分操作系统上，超时终止该进程并不保证其启动的所有子进程同时退出。当前仍需人工列举声明，尚不能自动发现整个项目的待分析定义。
 
 ## 输出和可信边界
 

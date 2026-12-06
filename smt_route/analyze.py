@@ -179,6 +179,15 @@ def main() -> int:
              if line.startswith("SA_GOAL:")]
     if not goals:
         raise RuntimeError("goal generator returned incomplete output")
+    defining_modules = {goal.get("defining_module") for goal in goals}
+    if len(defining_modules) != 1:
+        raise RuntimeError("goal generator returned inconsistent declaration provenance")
+    defining_module = next(iter(defining_modules))
+    manifest["defining_module"] = defining_module
+    write_manifest()
+    if args.source_root and defining_module != args.module:
+        raise RuntimeError(f"declaration is defined in module {defining_module!r}, not the rebuilt module {args.module!r}; "
+                           "use its defining module with --source-root")
     (out / "goals.json").write_text(json.dumps(goals, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     results = []
     for i, goal in enumerate(goals):

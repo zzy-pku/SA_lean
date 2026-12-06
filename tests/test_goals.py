@@ -64,10 +64,38 @@ class GoalGenerationTest(unittest.TestCase):
             self.assertEqual(independent["preprocessing"], "unused_in_elaborated_body")
             manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))["target_build"]
             self.assertEqual(manifest["status"], "built")
+            self.assertEqual(independent["defining_module"], "Pkg.Example")
             self.assertEqual(manifest["source_sha256"], hashlib.sha256(source.read_bytes()).hexdigest())
             self.assertEqual(manifest["olean_sha256"], hashlib.sha256(Path(manifest["olean"]).read_bytes()).hexdigest())
             self.assertEqual(manifest["dependencies_freshness"], "not_checked")
             self.assertEqual(old_hash, hashlib.sha256(old.read_bytes()).hexdigest())
+
+    def test_source_root_rejects_declaration_imported_from_another_module(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
+            temp = Path(tmp)
+            helper = temp / "Helper.lean"
+            helper.write_text("namespace Helper\ndef f (x : Nat) : Nat := x\nend Helper\n", encoding="utf-8")
+            built = subprocess.run([LEAN, "-o", str(temp / "Helper.olean"), str(helper)],
+                                   cwd=temp, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+            (temp / "Facade.lean").write_text("import Helper\ndef facade : Nat := 1\n", encoding="utf-8")
+            out = temp / "source-mode"
+            common = [sys.executable, str(ROOT / "smt_route" / "analyze.py"), "--lean", LEAN,
+                      "--project", str(temp), "--module", "Facade", "--decl", "Helper.f"]
+            proc = subprocess.run([*common, "--lean-path", str(temp), "--source-root", str(temp), "--out", str(out)],
+                                  cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            self.assertIn("defined in module 'Helper'", proc.stderr)
+            self.assertFalse((out / "goals.json").exists())
+            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["defining_module"], "Helper")
+            self.assertEqual(manifest["target_build"]["status"], "built")
+            precompiled = temp / "precompiled-mode"
+            proc = subprocess.run([*common, "--lean-path", str(out / "build"), "--lean-path", str(temp),
+                                   "--out", str(precompiled)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            goals = json.loads((precompiled / "goals.json").read_text(encoding="utf-8"))
+            self.assertTrue(all(g["defining_module"] == "Helper" for g in goals))
 
     def test_source_root_build_error_stops_before_analysis(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:

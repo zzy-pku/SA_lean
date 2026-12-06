@@ -87,6 +87,8 @@ python -m smt_route.analyze `
   --timeout 60
 ```
 
+可增加 `--source-root examples`：工具先从该目录下与 `--module` 对应的 `.lean` 文件编译目标模块，编译产物放在输出目录并优先用于分析，不覆盖项目已有产物。例如模块 `Pkg.Example` 对应 `examples/Pkg/Example.lean`。`manifest.json` 的 `target_build` 记录源码和产物的 SHA-256 及构建状态，`target-build.log` 保存构建日志。源码在编译期间发生变化、编译失败或产物缺失时停止分析。此选项只重新编译目标模块，不重建或验证它的依赖；请先用项目构建系统更新依赖。没有指定该选项时分析已有编译产物，工具不检查它是否与源码一致。
+
 将 `--decl` 改为 `DependencyCase.caller`，并使用另一个输出目录，可分析调用方。分析其他项目时，`--project` 指向其项目根，`--module` 和 `--decl` 指向目标，`--lean-path` 应包含已构建模块和所需依赖；也可在适当的 `lake env` 中提供项目环境。
 
 不传 `--blaster-path` 时，仅生成目标并将后端状态记为 `not_run`，进程返回码为 `2`。配置后端时，返回 `0` 只表示最终没有 `error` / `not_run`；其中仍可能有 `unknown`，也可能是后端错误后由具体测试找到了反例。详情以每个结果和 `backend_status` 为准。

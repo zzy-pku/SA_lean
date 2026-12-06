@@ -6,6 +6,7 @@ This is an experimental adapter, not a verified Lean-to-SMT translator.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -57,6 +58,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", required=True, help="path to the target Lean executable")
     parser.add_argument("--project", type=Path, required=True, help="Lean project root")
+    parser.add_argument("--source-root", type=Path, help="compile the requested module from this source root before analysis")
     parser.add_argument("--module", required=True, type=valid_name)
     parser.add_argument("--decl", required=True, type=valid_name)
     parser.add_argument("--lean-path", action="append", default=[], help="extra Lean module directory; repeatable")
@@ -74,6 +76,17 @@ def main() -> int:
     project = args.project.resolve()
     if not project.is_dir():
         parser.error("--project must be an existing directory")
+    source = None
+    source_root = None
+    if args.source_root:
+        source_root = args.source_root.resolve()
+        if not source_root.is_dir():
+            parser.error("--source-root must be an existing directory")
+        if args.module.split(".")[0].casefold() == "smt_route":
+            parser.error("--source-root cannot compile a module in the reserved smt_route namespace")
+        source = source_root.joinpath(*args.module.split(".")).with_suffix(".lean").resolve()
+        if not source.is_relative_to(source_root) or not source.is_file():
+            parser.error("--source-root must contain the module's matching .lean file")
     lean = str(Path(args.lean).resolve())
     out = args.out.resolve()
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
@@ -103,13 +116,17 @@ def main() -> int:
             raise RuntimeError("configured z3 executable failed its version check")
         z3_version = z3_result.stdout.strip()
     (out / "lean_version.txt").write_text(version.stdout + version.stderr, encoding="utf-8")
-    (out / "manifest.json").write_text(json.dumps({"project": str(project), "module": args.module,
+    manifest = {"project": str(project), "module": args.module,
         "declaration": args.decl, "lean": lean, "lean_version": version.stdout.strip(),
         "blaster_path": str(args.blaster_path.resolve()) if args.blaster_path else None,
         "z3": str(args.z3.resolve()) if args.z3 else None, "z3_version": z3_version,
         "lean_path": paths, "timeout_seconds": args.timeout, "no_preprocess": args.no_preprocess,
         "test_fallback": not args.no_test_fallback, "test_budget": args.test_budget,
-        "test_timeout_seconds": args.test_timeout}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        "test_timeout_seconds": args.test_timeout,
+        "target_build": {"mode": "precompiled", "freshness": "not_checked"}}
+    def write_manifest():
+        (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_manifest()
     compilation = run([lean, "-o", str(build / "Goals.olean"), str(ROOT / "Goals.lean")],
                       cwd=ROOT.parent, env=env, timeout=args.timeout)
     (out / "generator-build.log").write_text(compilation.stdout + compilation.stderr, encoding="utf-8")
@@ -126,6 +143,32 @@ def main() -> int:
         except RuntimeError as exc:
             adapter_error = f"structured backend adapter could not compile: {exc}"
             (out / "backend-build.log").write_text(str(exc) + "\n", encoding="utf-8")
+    if source is not None:
+        target_olean = (out / "build").joinpath(*args.module.split(".")).with_suffix(".olean")
+        target_olean.parent.mkdir(parents=True, exist_ok=True)
+        digest_before = hashlib.sha256(source.read_bytes()).hexdigest()
+        manifest["target_build"] = {"mode": "source", "source_root": str(source_root),
+                                    "source": str(source), "source_sha256": digest_before,
+                                    "status": "building", "dependencies_freshness": "not_checked"}
+        write_manifest()
+        try:
+            built = run([lean, f"--root={source_root}", "-o", str(target_olean), str(source)],
+                        cwd=project, env=env, timeout=args.timeout)
+        except RuntimeError as exc:
+            (out / "target-build.log").write_text(str(exc) + "\n", encoding="utf-8")
+            manifest["target_build"]["status"] = "error"
+            write_manifest()
+            raise RuntimeError("target module build failed; see target-build.log") from exc
+        (out / "target-build.log").write_text(built.stdout + built.stderr, encoding="utf-8")
+        digest_after = hashlib.sha256(source.read_bytes()).hexdigest()
+        if built.returncode or digest_after != digest_before or not target_olean.is_file():
+            manifest["target_build"]["status"] = "error"
+            manifest["target_build"]["source_sha256_after"] = digest_after
+            write_manifest()
+            raise RuntimeError("target module build failed or source changed during build; see target-build.log")
+        manifest["target_build"].update(status="built", olean=str(target_olean),
+            olean_sha256=hashlib.sha256(target_olean.read_bytes()).hexdigest())
+        write_manifest()
     input_file = out / "extract.lean"
     input_file.write_text(f"import smt_route.Goals\nimport {args.module}\n\n#semantic_goals {args.decl}\n", encoding="utf-8")
     extracted = run([lean, str(input_file)], cwd=project, env=env, timeout=args.timeout)

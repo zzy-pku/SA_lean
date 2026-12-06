@@ -1,4 +1,5 @@
 """Integration tests: set SA_LEAN to an installed Lean executable."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -38,6 +39,50 @@ class BenchmarkComparisonTest(unittest.TestCase):
 
 @unittest.skipUnless(LEAN, "set SA_LEAN to run Lean integration tests")
 class GoalGenerationTest(unittest.TestCase):
+    def test_source_root_rebuilds_stale_target_without_overwriting_old_build(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
+            temp = Path(tmp)
+            srcroot, oldbuild = temp / "src", temp / "old"
+            (srcroot / "Pkg").mkdir(parents=True)
+            (oldbuild / "Pkg").mkdir(parents=True)
+            source = srcroot / "Pkg" / "Example.lean"
+            source.write_text("namespace Example\ndef f (x : Nat) : Nat := x\nend Example\n", encoding="utf-8")
+            old = oldbuild / "Pkg" / "Example.olean"
+            built = subprocess.run([LEAN, f"--root={srcroot}", "-o", str(old), str(source)],
+                                   cwd=temp, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+            old_hash = hashlib.sha256(old.read_bytes()).hexdigest()
+            source.write_text("namespace Example\ndef f (_x : Nat) : Nat := 7\nend Example\n", encoding="utf-8")
+            out = temp / "out"
+            proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
+                "--lean", LEAN, "--project", str(temp), "--lean-path", str(oldbuild),
+                "--source-root", str(srcroot), "--module", "Pkg.Example", "--decl", "Example.f", "--out", str(out)],
+                cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            goals = json.loads((out / "goals.json").read_text(encoding="utf-8"))
+            independent = next(g for g in goals if g["kind"] == "independent")
+            self.assertEqual(independent["preprocessing"], "unused_in_elaborated_body")
+            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))["target_build"]
+            self.assertEqual(manifest["status"], "built")
+            self.assertEqual(manifest["source_sha256"], hashlib.sha256(source.read_bytes()).hexdigest())
+            self.assertEqual(manifest["olean_sha256"], hashlib.sha256(Path(manifest["olean"]).read_bytes()).hexdigest())
+            self.assertEqual(manifest["dependencies_freshness"], "not_checked")
+            self.assertEqual(old_hash, hashlib.sha256(old.read_bytes()).hexdigest())
+
+    def test_source_root_build_error_stops_before_analysis(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
+            temp = Path(tmp)
+            (temp / "Bad.lean").write_text("def broken : Nat := missingName\n", encoding="utf-8")
+            out = temp / "out"
+            proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
+                "--lean", LEAN, "--project", str(temp), "--source-root", str(temp),
+                "--module", "Bad", "--decl", "broken", "--out", str(out)],
+                cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            self.assertFalse((out / "goals.json").exists())
+            self.assertIn("missingName", (out / "target-build.log").read_text(encoding="utf-8"))
+            self.assertEqual(json.loads((out / "manifest.json").read_text(encoding="utf-8"))["target_build"]["status"], "error")
+
     def test_recursive_preprocessing_is_conservative(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
             temp = Path(tmp)
@@ -177,6 +222,8 @@ class GoalGenerationTest(unittest.TestCase):
                 proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
                 debug = (out / "generator-build.log").read_text(encoding="utf-8") if (out / "generator-build.log").exists() else ""
                 self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr + debug)
+                manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+                self.assertEqual(manifest["target_build"], {"mode": "precompiled", "freshness": "not_checked"})
                 goals = json.loads((out / "goals.json").read_text(encoding="utf-8"))
                 self.assertEqual(len(goals), 5)
                 self.assertTrue(all(g["status"] == "not_run" for g in json.loads((out / "results.json").read_text(encoding="utf-8"))))
@@ -231,11 +278,13 @@ class GoalGenerationTest(unittest.TestCase):
             self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
             out = temp / "out"
             proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
-                "--lean", LEAN, "--project", str(temp), "--lean-path", str(temp),
+                "--lean", LEAN, "--project", str(temp), "--lean-path", str(temp), "--source-root", str(temp),
                 "--module", "DependencyCase", "--decl", "DependencyCase.gate", "--out", str(out),
                 "--blaster-path", os.environ["SA_BLASTER"], "--z3", os.environ["SA_Z3"], "--timeout", "60"],
                 cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=300)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["target_build"]["status"], "built")
             results = json.loads((out / "results.json").read_text(encoding="utf-8"))
             cases = json.loads((ROOT / "tests" / "expected_results.json").read_text(encoding="utf-8"))["cases"]
             case = next(c for c in cases if c["declaration"] == "DependencyCase.gate")

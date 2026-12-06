@@ -19,7 +19,9 @@ def indirectPredicate (x : Int) : Prop := predicate x ∨ x = 1
 def existsPredicate (n : Nat) : Prop := ∃ x : Nat, x * x = n
 
 opaque readIndex (n : Nat) (i : Fin (n + 1)) : Nat := i.val
+opaque fixedIndex (n : Nat) (i : Fin (n + 1)) : Nat := 7
 def indexedCall (n : Nat) : Nat := readIndex n ⟨n, Nat.lt_succ_self n⟩
+def indexedStable (n : Nat) : Nat := fixedIndex n ⟨n, Nat.lt_succ_self n⟩
 def indexedHigher (f : Nat → Nat) : Nat :=
   let n := f 0
   readIndex n ⟨n, Nat.lt_succ_self n⟩

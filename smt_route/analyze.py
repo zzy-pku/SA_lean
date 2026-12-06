@@ -10,12 +10,15 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import subprocess
 import sys
 
 if __package__:
+    from .backend import extract_smt, parse_result
     from .testing import search_counterexample
 else:
+    from backend import extract_smt, parse_result
     from testing import search_counterexample
 
 ROOT = Path(__file__).resolve().parent
@@ -112,6 +115,17 @@ def main() -> int:
     (out / "generator-build.log").write_text(compilation.stdout + compilation.stderr, encoding="utf-8")
     if compilation.returncode:
         raise RuntimeError("goal generator failed to compile; see generator-build.log")
+    adapter_error = None
+    if args.blaster_path:
+        try:
+            adapter = run([lean, "-o", str(build / "Backend.olean"), str(ROOT / "Backend.lean")],
+                          cwd=ROOT.parent, env=env, timeout=args.timeout)
+            (out / "backend-build.log").write_text(adapter.stdout + adapter.stderr, encoding="utf-8")
+            if adapter.returncode:
+                adapter_error = "structured backend adapter failed to compile; see backend-build.log"
+        except RuntimeError as exc:
+            adapter_error = f"structured backend adapter could not compile: {exc}"
+            (out / "backend-build.log").write_text(str(exc) + "\n", encoding="utf-8")
     input_file = out / "extract.lean"
     input_file.write_text(f"import smt_route.Goals\nimport {args.module}\n\n#semantic_goals {args.decl}\n", encoding="utf-8")
     extracted = run([lean, str(input_file)], cwd=project, env=env, timeout=args.timeout)
@@ -128,6 +142,7 @@ def main() -> int:
         result = {**goal, "backend": "lean-blaster", "status": "not_run", "reason": "no compiled Lean-blaster specified"}
         if args.blaster_path:
             source = out / f"query-{i:03d}.lean"
+            nonce = secrets.token_hex(16)
             solver_goal, preprocessing_applied = select_solver_goal(goal, args.no_preprocess)
             result["preprocessing_applied"] = preprocessing_applied
             result["submitted_goal"] = solver_goal
@@ -135,33 +150,25 @@ def main() -> int:
             if preprocessing_applied:
                 original = "-- Original goal before unused-parameter preprocessing:\n" + "".join(
                     f"-- {line}\n" for line in goal["goal"].splitlines()) + "\n"
-            source.write_text(f"import Blaster\nimport {args.module}\n\n{universe_declaration(goal)}{original}#blaster (timeout: {args.timeout}) (dump-smt-lib: 1) [{solver_goal}]\n", encoding="utf-8")
+            source.write_text(f"import smt_route.Backend\nimport {args.module}\n\n{universe_declaration(goal)}{original}#sa_blaster \"{nonce}\" {args.timeout} [{solver_goal}]\n", encoding="utf-8")
             try:
-                proc = run([lean, str(source)], cwd=project, env=env, timeout=args.timeout + 10)
-                output = proc.stdout + proc.stderr
-                (out / f"query-{i:03d}.log").write_text(output, encoding="utf-8")
-                if "Smt Query:\n" in output:
-                    dumped = output.split("Smt Query:\n", 1)[1].strip()
-                    # Blaster's dump in the tested version omits the final check.
-                    # Preserve it separately, then add a check in the runnable copy.
-                    (out / f"query-{i:03d}.smt2").write_text(
-                        dumped + ("\n" if "(check-sat)" in dumped else "\n(check-sat)\n"), encoding="utf-8")
-                    result["smt_query"] = f"query-{i:03d}.smt2"
-                # Blaster's #command checks an expected outcome; a false goal can
-                # legitimately produce a nonzero process exit. Never equate that
-                # exit code with falsity or with a verified model.
-                if "Undetermined" in output:
-                    result.update(status="unknown", backend_verdict="undetermined", reason="Lean-blaster reported undetermined")
-                elif "Falsified" in output:
-                    result.update(status="falsified", backend_verdict="falsified", reason="Lean-blaster reported falsified; no independent validation")
-                elif "Unexpected Valid" in output or ("Valid" in output and proc.returncode == 0):
-                    result.update(status="valid", backend_verdict="valid", reason="Lean-blaster reported valid; no independent validation")
+                if adapter_error is not None:
+                    result.update(status="error", reason=adapter_error, log="backend-build.log")
                 else:
-                    result.update(status="error", reason="unrecognized Lean-blaster output or execution failure")
-                result["exit_code"] = proc.returncode
-                result["log"] = f"query-{i:03d}.log"
+                    proc = run([lean, str(source)], cwd=project, env=env, timeout=args.timeout + 10)
+                    output = proc.stdout + proc.stderr
+                    (out / f"query-{i:03d}.log").write_text(output, encoding="utf-8")
+                    result.update(parse_result(output, proc.returncode, nonce, source))
+                    dumped = extract_smt(output, nonce) if result["status"] != "error" else None
+                    if dumped is not None:
+                        (out / f"query-{i:03d}.smt2").write_text(dumped, encoding="utf-8")
+                        result["smt_query"] = f"query-{i:03d}.smt2"
+                    result["exit_code"] = proc.returncode
+                    result["log"] = f"query-{i:03d}.log"
             except RuntimeError as exc:
                 result.update(status="unknown" if str(exc).startswith("timeout") else "error", reason=str(exc))
+                (out / f"query-{i:03d}.log").write_text(str(exc) + "\n", encoding="utf-8")
+                result["log"] = f"query-{i:03d}.log"
             result["backend_status"] = result["status"]
             result["backend_reason"] = result["reason"]
             if result["status"] in {"unknown", "error"} and not args.no_test_fallback:

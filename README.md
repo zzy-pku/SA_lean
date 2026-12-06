@@ -20,6 +20,8 @@
 ```text
 smt_route/
   Goals.lean          Lean 元编程：提取参数并生成目标
+  Backend.lean        从固定版本 Lean-blaster 获取结构化结果
+  backend.py          验证后端状态标记和 Lean 退出状态
   analyze.py          命令行编排和后端调用
   testing.py          后端失败后的有界具体输入生成与执行
 examples/
@@ -91,9 +93,11 @@ python -m smt_route.analyze `
 
 ## 输出和可信边界
 
-输出目录中的 `goals.json`、`results.json` 分别记录生成目标和结果；`query-*.lean`、`query-*.log` 保留后端输入输出。若 Lean-blaster 提供 SMT 转储，还会生成以 `(check-sat)` 结尾的 `query-*.smt2` 用于重跑；该文件是基于转储的复现文件。
+输出目录中的 `goals.json`、`results.json` 分别记录生成目标和结果；`query-*.lean`、`query-*.log` 保留后端输入输出，`backend-build.log` 记录结构化适配器的构建结果。若 Lean-blaster 提供 SMT 转储，还会生成以 `(check-sat)` 结尾的 `query-*.smt2` 用于重跑；该文件是基于转储的复现文件。重跑 Lean 查询时需要使用 `manifest.json` 中记录的 `LEAN_PATH`（包括输出目录下的 `build`）及兼容的 Lean-blaster。
 
 `valid` 表示后端报告目标成立；`falsified` 表示后端报告目标不成立，或具体测试发现反例，来源由 `result_source` 区分。两者均没有经过独立 Lean 复核。`unknown`、`error`、`not_run` 分别表示未判定、执行错误和未运行，均不能视作性质为假。如果后端输出格式发生变化，解析可能失败，应检查完整日志。历史输出中的 `confirmed`、`refuted`、`candidate` 使用旧版协议，不与新状态混用。
+
+后端适配器直接读取 Lean-blaster 返回的结果，并输出带随机标识的结构化状态；不从路径、错误文字或 SMT 公式中的 `Valid` / `Falsified` 字符串推断结论。状态、进程退出码和 Lean 错误诊断不一致时按 `error` 处理。适配器构建失败也保留为后端错误，并可继续尝试具体测试回退；该适配器依赖前述固定 Lean-blaster 接口，升级时需重新验证。
 
 后端结果 `unknown` / `error` 时，默认运行有界具体测试寻找反例；如果找到，顶层状态为 `falsified`，并标记 `result_source: "concrete_testing"`，原后端状态保存在 `backend_status` / `backend_reason`。未找到反例或测试失败时保留原状态；后端 `valid` / `falsified` 则直接采用并标记 `result_source: "backend"`。详细范围、生成器、输出和限制见 [后端失败测试回退](docs/后端失败测试回退.md)。这是具体输入测试，不是完整 EGT，也不证明没有找到反例的性质。
 
@@ -140,4 +144,4 @@ python -m tests.benchmark --lean $env:SA_LEAN --blaster-path $env:SA_BLASTER --z
 
 只运行函数结构案例时可附加 `--module StructureCases`；重复该参数可以选择多个模块。结构案例覆盖相同与不同分支、嵌套条件、`let` 算术抵消、`Option` 模式匹配、嵌套调用、结构递归、尾递归和相互递归。所有结论仅以当前测试定义为范围，不代表相应结构的任意程序都可求解。
 
-设计背景见 [项目设计文档](docs/项目设计文档.md) 和 [实验设计与暂行约定](docs/实验设计与暂行约定.md)；旧文档中的复核与结果状态约定已被本 README 取代。
+当前可复现的实用性缺口与案例见 [SMT 实用性缺口与案例](docs/SMT实用性缺口与案例.md)。设计背景见 [项目设计文档](docs/项目设计文档.md) 和 [实验设计与暂行约定](docs/实验设计与暂行约定.md)；旧文档中的复核与结果状态约定已被本 README 取代。

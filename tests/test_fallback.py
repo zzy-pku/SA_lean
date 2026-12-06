@@ -4,6 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -79,7 +80,7 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
         self.fake_blaster.mkdir()
         (self.fake_blaster / "Blaster.olean").write_bytes(b"")
 
-    def run_tool(self, declaration, verdicts, output_name="out", extra_args=()):
+    def run_tool(self, declaration, verdicts, output_name="out", extra_args=(), adapter_fails=False):
         out = self.temp / output_name
         args = ["analyze", "--lean", LEAN, "--project", str(self.temp), "--lean-path", str(self.temp),
                 "--module", "FallbackCases", "--decl", f"FallbackCases.{declaration}", "--out", str(out),
@@ -88,11 +89,21 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
         original_run = analyze.run
 
         def stub(command, **kwargs):
+            if len(command) > 2 and command[1] == "-o" and Path(command[2]).name == "Backend.olean":
+                if adapter_fails:
+                    return SimpleNamespace(stdout="", stderr="adapter build failure", returncode=1)
+                Path(command[2]).write_bytes(b"")
+                return SimpleNamespace(stdout="", stderr="", returncode=0)
             if len(command) > 1 and Path(command[1]).name.startswith("query-"):
                 index = int(Path(command[1]).stem.split("-")[1])
                 verdict = verdicts[index]
-                text = {"valid": "✅ Valid", "falsified": "❌ Falsified",
-                        "unknown": "⚠️ Undetermined", "error": "error: backend failure"}[verdict]
+                nonce = re.search(r'#sa_blaster "([0-9a-f]+)"', Path(command[1]).read_text(encoding="utf-8")).group(1)
+                if verdict == "error":
+                    text = f"{command[1]}:4:0: error: backend failure"
+                else:
+                    payload = json.dumps({"status": verdict, "counterexample": []})
+                    diagnostic = f"{command[1]}:4:0: error: ❌ Falsified\n" if verdict == "falsified" else ""
+                    text = f"{diagnostic}SA_BACKEND_{nonce}:{payload}\n"
                 return SimpleNamespace(stdout=text, stderr="", returncode=0 if verdict in ("valid", "unknown") else 1)
             return original_run(command, **kwargs)
 
@@ -172,12 +183,21 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
         self.assertNotIn("testing", results[1])
         self.assertFalse(list(out.glob("test-*.lean")))
 
+    def test_adapter_build_failure_still_runs_concrete_fallback(self):
+        code, out, results = self.run_tool("applyAt", [], adapter_fails=True)
+        self.assertEqual(code, 0)
+        self.assertEqual(results[1]["backend_status"], "error")
+        self.assertEqual(results[1]["status"], "falsified")
+        self.assertEqual(results[1]["result_source"], "concrete_testing")
+        self.assertEqual(results[1]["log"], "backend-build.log")
+        self.assertIn("adapter build failure", (out / "backend-build.log").read_text(encoding="utf-8"))
+
     @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),
                          "set SA_BLASTER and SA_Z3 for real backend fallback")
     def test_real_backend_error_and_concrete_witness(self):
         for name in ("indexedCall", "indexedHigher", "indexedHigherOrder"):
             with self.subTest(name=name):
-                out = self.temp / ("real-" + name)
+                out = self.temp / ("Falsified-" + name)
                 proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
                     "--lean", LEAN, "--project", str(self.temp), "--lean-path", str(self.temp),
                     "--module", "FallbackCases", "--decl", "FallbackCases." + name, "--out", str(out),
@@ -192,6 +212,24 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
                                      ("error", "falsified", "concrete_testing"))
                     self.assertEqual(result["testing"]["witness"]["outputs"], {"left": "0", "right": "1"})
                     self.assertIn("Fin", (out / result["log"]).read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),
+                         "set SA_BLASTER and SA_Z3 for real backend regression")
+    def test_falsified_in_output_path_does_not_convert_an_error_to_a_verdict(self):
+        out = self.temp / "Falsified-output"
+        proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
+            "--lean", LEAN, "--project", str(self.temp), "--lean-path", str(self.temp),
+            "--module", "FallbackCases", "--decl", "FallbackCases.indexedStable", "--out", str(out),
+            "--blaster-path", os.environ["SA_BLASTER"], "--z3", os.environ["SA_Z3"],
+            "--timeout", "60", "--test-budget", "8"],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=300)
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        results = json.loads((out / "results.json").read_text(encoding="utf-8"))
+        for result in results:
+            self.assertEqual(result["backend_status"], "error")
+            self.assertEqual(result["status"], "error")
+            self.assertEqual(result["testing"]["status"], "no_counterexample")
+            self.assertIn("Fin", (out / result["log"]).read_text(encoding="utf-8"))
 
     def test_higher_order_template_and_indirect_predicate(self):
         env = {**os.environ, "LEAN_PATH": str(self.temp)}

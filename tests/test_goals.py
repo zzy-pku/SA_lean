@@ -243,6 +243,12 @@ class GoalGenerationTest(unittest.TestCase):
             self.assertFalse(list(out.glob("witness-*.lean")))
             self.assertFalse(list(out.glob("validate-*.lean")))
             self.assertTrue((out / results[-1]["smt_query"]).is_file())
+            for index, expected in ((0, "sat"), (4, "unsat")):
+                query = out / results[index]["smt_query"]
+                replay = subprocess.run([os.environ["SA_Z3"], str(query)], cwd=temp, capture_output=True,
+                                        text=True, encoding="utf-8", timeout=60)
+                self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
+                self.assertEqual(replay.stdout.strip().splitlines()[-1], expected)
 
 
 if __name__ == "__main__":

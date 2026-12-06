@@ -27,6 +27,7 @@
     {"module":"RecursiveCases", "declaration":"RecursiveCases.mutualLeft", "expected": {"constant":"falsified", "independent:0":"falsified", "independent:1":"falsified"}, "rationale":"at n=1, its peer reads value; varying n or value can change the result."},
     {"module":"RecursiveCases", "declaration":"RecursiveCases.mutualRight", "expected": {"constant":"falsified", "independent:0":"falsified", "independent:1":"falsified"}, "rationale":"at n=0 it reads value; varying n or value can change the result."},
     {"module":"FallbackCases", "declaration":"FallbackCases.indexedCall", "expected": {"constant":"falsified", "independent:0":"falsified"}, "rationale":"opaque readIndex evaluates the Fin value, so indexedCall n returns n; the backend cannot translate the indexed Fin type."},
+    {"module":"FallbackCases", "declaration":"FallbackCases.indexedStable", "expected": {"constant":"valid", "independent:0":"valid"}, "rationale":"opaque fixedIndex returns 7 for every input; backend cannot translate its Fin argument."},
     {"module":"FallbackCases", "declaration":"FallbackCases.indexedHigher", "expected": {"constant":"falsified", "independent:0":"falsified"}, "rationale":"the result equals f 0; constant-zero and constant-one function inputs differ."},
     {"module":"FallbackCases", "declaration":"FallbackCases.indexedHigherOrder", "expected": {"constant":"falsified", "independent:0":"falsified"}, "rationale":"the result equals h applied to successor; constant-zero and constant-one higher-order inputs differ."}
   ]

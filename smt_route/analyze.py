@@ -13,6 +13,10 @@ import re
 import subprocess
 import sys
 
+if __package__:
+    from .testing import search_counterexample
+else:
+    from testing import search_counterexample
 
 ROOT = Path(__file__).resolve().parent
 IDENT = re.compile(r"^[^\W\d]\w*(?:\.[^\W\d]\w*)*$", re.UNICODE)
@@ -41,6 +45,11 @@ def universe_declaration(goal: dict) -> str:
     return f"universe {' '.join(levels)}\n\n" if levels else ""
 
 
+def select_solver_goal(goal: dict, no_preprocess: bool) -> tuple[str, bool]:
+    applied = bool(goal.get("preprocessing")) and not no_preprocess
+    return (goal["solver_goal"] if applied else goal["goal"], applied)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", required=True, help="path to the target Lean executable")
@@ -52,9 +61,13 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=30)
     parser.add_argument("--blaster-path", type=Path, help="directory containing compiled Blaster.olean")
     parser.add_argument("--z3", type=Path, help="path to z3 executable used by Lean-blaster")
+    parser.add_argument("--no-preprocess", action="store_true", help="submit original goals without unused-parameter preprocessing")
+    parser.add_argument("--no-test-fallback", action="store_true", help="disable bounded concrete testing after backend failure")
+    parser.add_argument("--test-budget", type=int, default=32, help="maximum concrete test cases per failed goal")
+    parser.add_argument("--test-timeout", type=int, default=30, help="seconds allowed for each concrete test run")
     args = parser.parse_args()
-    if args.timeout <= 0:
-        parser.error("--timeout must be positive")
+    if args.timeout <= 0 or args.test_budget <= 0 or args.test_timeout <= 0:
+        parser.error("timeouts and --test-budget must be positive")
     project = args.project.resolve()
     if not project.is_dir():
         parser.error("--project must be an existing directory")
@@ -91,7 +104,9 @@ def main() -> int:
         "declaration": args.decl, "lean": lean, "lean_version": version.stdout.strip(),
         "blaster_path": str(args.blaster_path.resolve()) if args.blaster_path else None,
         "z3": str(args.z3.resolve()) if args.z3 else None, "z3_version": z3_version,
-        "lean_path": paths, "timeout_seconds": args.timeout}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        "lean_path": paths, "timeout_seconds": args.timeout, "no_preprocess": args.no_preprocess,
+        "test_fallback": not args.no_test_fallback, "test_budget": args.test_budget,
+        "test_timeout_seconds": args.test_timeout}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     compilation = run([lean, "-o", str(build / "Goals.olean"), str(ROOT / "Goals.lean")],
                       cwd=ROOT.parent, env=env, timeout=args.timeout)
     (out / "generator-build.log").write_text(compilation.stdout + compilation.stderr, encoding="utf-8")
@@ -113,7 +128,14 @@ def main() -> int:
         result = {**goal, "backend": "lean-blaster", "status": "not_run", "reason": "no compiled Lean-blaster specified"}
         if args.blaster_path:
             source = out / f"query-{i:03d}.lean"
-            source.write_text(f"import Blaster\nimport {args.module}\n\n{universe_declaration(goal)}#blaster (timeout: {args.timeout}) (dump-smt-lib: 1) [{goal['goal']}]\n", encoding="utf-8")
+            solver_goal, preprocessing_applied = select_solver_goal(goal, args.no_preprocess)
+            result["preprocessing_applied"] = preprocessing_applied
+            result["submitted_goal"] = solver_goal
+            original = ""
+            if preprocessing_applied:
+                original = "-- Original goal before unused-parameter preprocessing:\n" + "".join(
+                    f"-- {line}\n" for line in goal["goal"].splitlines()) + "\n"
+            source.write_text(f"import Blaster\nimport {args.module}\n\n{universe_declaration(goal)}{original}#blaster (timeout: {args.timeout}) (dump-smt-lib: 1) [{solver_goal}]\n", encoding="utf-8")
             try:
                 proc = run([lean, str(source)], cwd=project, env=env, timeout=args.timeout + 10)
                 output = proc.stdout + proc.stderr
@@ -140,9 +162,27 @@ def main() -> int:
                 result["log"] = f"query-{i:03d}.log"
             except RuntimeError as exc:
                 result.update(status="unknown" if str(exc).startswith("timeout") else "error", reason=str(exc))
+            result["backend_status"] = result["status"]
+            result["backend_reason"] = result["reason"]
+            if result["status"] in {"unknown", "error"} and not args.no_test_fallback:
+                try:
+                    testing = search_counterexample(lean, project, args.module, goal, env, out, i,
+                                                    args.test_budget, args.test_timeout)
+                except Exception as exc:
+                    testing = {"engine": "bounded_concrete", "status": "error", "reason": str(exc)}
+                result["testing"] = testing
+                if testing["status"] == "counterexample_found":
+                    result.update(status="falsified", result_source="concrete_testing",
+                                  reason="concrete execution found a counterexample to the generated goal")
+            if result["status"] in {"valid", "falsified"} and "result_source" not in result:
+                result["result_source"] = "backend"
         results.append(result)
         parameter = f"[{goal['parameter_index']}]" if goal["parameter_index"] is not None else ""
-        print(f"{goal['kind']}{parameter}: {result['status']} ({result.get('backend_verdict', 'not_run')})", flush=True)
+        backend_status = result.get("backend_verdict", result.get("backend_status", "not_run"))
+        source = result.get("result_source", "unresolved")
+        testing_status = result.get("testing", {}).get("status")
+        testing_text = f", testing={testing_status}" if testing_status else ""
+        print(f"{goal['kind']}{parameter}: {result['status']} (backend={backend_status}, source={source}{testing_text})", flush=True)
     (out / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Generated {len(goals)} goals: {out / 'goals.json'}")
     print(f"Results: {out / 'results.json'}")

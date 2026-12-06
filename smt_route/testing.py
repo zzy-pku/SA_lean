@@ -1,0 +1,287 @@
+"""Bounded concrete counterexample search; this is not symbolic execution."""
+from __future__ import annotations
+
+from heapq import heappop, heappush
+from itertools import combinations, islice
+from pathlib import Path
+import json
+import re
+import secrets
+import subprocess
+
+
+VALUES = {
+    "Nat": ["(0 : Nat)", "(1 : Nat)", "(2 : Nat)", "(3 : Nat)"],
+    "Int": ["(0 : Int)", "(1 : Int)", "(-1 : Int)", "(2 : Int)", "(-2 : Int)"],
+    "Bool": ["false", "true"],
+    "Nat → Nat": ["(fun _ : Nat => (0 : Nat))", "(fun _ : Nat => (1 : Nat))",
+                  "(fun x : Nat => x)", "(fun x : Nat => x + 1)",
+                  "(fun x : Nat => if x == 0 then 1 else 0)",
+                  "(fun x : Nat => if x == 1 then 1 else 0)"],
+    "Int → Int": ["(fun _ : Int => (0 : Int))", "(fun _ : Int => (1 : Int))",
+                  "(fun x : Int => x)", "(fun x : Int => -x)",
+                  "(fun x : Int => if x == 0 then 1 else 0)"],
+    "Nat → Bool": ["(fun _ : Nat => false)", "(fun _ : Nat => true)",
+                   "(fun x : Nat => x == 0)", "(fun x : Nat => x % 2 == 0)"],
+    "Int → Bool": ["(fun _ : Int => false)", "(fun _ : Int => true)",
+                   "(fun x : Int => x == 0)", "(fun x : Int => decide (x < 0))"],
+    "Nat → Prop": ["(fun _ : Nat => True)", "(fun _ : Nat => False)",
+                   "(fun x : Nat => x = 0)", "(fun x : Nat => x = 1)"],
+    "Int → Prop": ["(fun _ : Int => True)", "(fun _ : Int => False)",
+                   "(fun x : Int => x = 0)", "(fun x : Int => x < 0)"],
+    "Bool → Bool": ["(fun _ : Bool => false)", "(fun _ : Bool => true)",
+                    "(fun x : Bool => x)", "(fun x : Bool => !x)"],
+    "Bool → Nat": ["(fun _ : Bool => (0 : Nat))", "(fun _ : Bool => (1 : Nat))",
+                   "(fun x : Bool => if x then 1 else 0)"],
+    "(Nat → Nat) → Nat": ["(fun _ : Nat → Nat => (0 : Nat))",
+                          "(fun _ : Nat → Nat => (1 : Nat))",
+                          "(fun f : Nat → Nat => f 0)", "(fun f : Nat → Nat => f 1)"],
+}
+IDENT = re.compile(r"^[^\W\d]\w*(?:\.[^\W\d]\w*)*$", re.UNICODE)
+
+
+class Unsupported(ValueError):
+    pass
+
+
+def _parse_type(text: str):
+    text = text.strip()
+    while text.startswith("(") and text.endswith(")"):
+        depth = 0
+        encloses_all = True
+        for i, char in enumerate(text):
+            depth += (char == "(") - (char == ")")
+            if depth == 0 and i < len(text) - 1:
+                encloses_all = False
+                break
+        if not encloses_all:
+            break
+        text = text[1:-1].strip()
+    depth = 0
+    for i, char in enumerate(text):
+        depth += (char == "(") - (char == ")")
+        if depth < 0:
+            raise Unsupported(f"malformed type {text}")
+        if char == "→" and depth == 0:
+            return ("arrow", _parse_type(text[:i]), _parse_type(text[i + 1:]))
+    if depth != 0 or text not in {"Nat", "Int", "Bool", "Prop"}:
+        raise Unsupported(f"no concrete generator for {text}")
+    return ("base", text)
+
+
+def _type_text(ty) -> str:
+    return ty[1] if ty[0] == "base" else f"({_type_text(ty[1])} → {_type_text(ty[2])})"
+
+
+def _type_depth(ty) -> int:
+    return 0 if ty[0] == "base" else 1 + max(_type_depth(ty[1]), _type_depth(ty[2]))
+
+
+def _type_values(ty, depth: int = 0) -> list[str]:
+    if depth > 3:
+        raise Unsupported("function nesting depth exceeds generator limit")
+    if ty[0] == "base":
+        return ["True", "False"] if ty[1] == "Prop" else VALUES[ty[1]]
+    arg, result = ty[1], ty[2]
+    result_values = _type_values(result, depth + 1)
+    arg_text = _type_text(arg)
+    values = [f"(fun _ : {arg_text} => {value})" for value in result_values[:2]]
+    if arg == result:
+        values.append(f"(fun x : {arg_text} => x)")
+    if arg[0] == "base" and arg[1] in {"Nat", "Int", "Bool"} and len(result_values) >= 2:
+        for sample in _type_values(arg, depth + 1)[:2]:
+            values.append(f"(fun x : {arg_text} => if x == {sample} then {result_values[1]} else {result_values[0]})")
+    if arg[0] == "arrow" and arg[1][0] == "base" and arg[1][1] != "Prop" and arg[2] == result:
+        for sample in _type_values(arg[1], depth + 1)[:2]:
+            values.append(f"(fun f : {arg_text} => f {sample})")
+    return values
+
+
+def values_for_type(text: str) -> list[str]:
+    text = text.replace(" -> ", " → ")
+    if text in VALUES:
+        return VALUES[text]
+    ty = _parse_type(text)
+    if ty == ("base", "Prop"):
+        raise Unsupported("proposition-valued input requires a dedicated generator")
+    if _type_depth(ty) > 3:
+        raise Unsupported("function nesting depth exceeds generator limit")
+    return _type_values(ty)
+
+
+def _domains(binders: list[dict]) -> list[list[str]]:
+    result = []
+    for binder in binders:
+        if binder.get("binder_info") != "explicit":
+            raise Unsupported("implicit, instance or missing binder metadata")
+        result.append(values_for_type(binder["type"]))
+    return result
+
+
+def _balanced_product(domains: list[list], limit: int):
+    """Enumerate small tuples fairly without materializing the full product."""
+    if any(not domain for domain in domains):
+        return
+    start = (0,) * len(domains)
+    pending = [(0, start)]
+    seen = {start}
+    produced = 0
+    while pending and produced < limit:
+        _, indices = heappop(pending)
+        yield tuple(domains[i][value] for i, value in enumerate(indices))
+        produced += 1
+        for i, value in enumerate(indices):
+            if value + 1 < len(domains[i]):
+                next_indices = indices[:i] + (value + 1,) + indices[i + 1:]
+                if next_indices not in seen:
+                    seen.add(next_indices)
+                    heappush(pending, (sum(next_indices), next_indices))
+
+
+def generate_cases(goal: dict, budget: int) -> list[dict]:
+    if budget < 1:
+        raise Unsupported("test budget must be positive")
+    if goal.get("definition_safe") is not True:
+        raise Unsupported("target is unsafe, partial, or missing safety metadata")
+    if goal.get("comparison", "ordinary") != "ordinary" or goal.get("universe_parameters"):
+        raise Unsupported("dependent or universe-polymorphic goal")
+    binders = goal["binders"]
+    kind = goal["kind"]
+    if kind == "independent":
+        if len(binders) < 2:
+            raise Unsupported("invalid independent goal binders")
+        actual = binders[:-1]
+        index = goal.get("parameter_index")
+        if not isinstance(index, int) or index < 0 or index >= len(actual):
+            raise Unsupported("invalid parameter index")
+        if binders[-1]["type"] != actual[index]["type"]:
+            raise Unsupported("alternative parameter type differs")
+        domains = _domains(actual)
+        # Vary the selected argument only; all other values are exactly shared.
+        contexts = [d if j != index else [None] for j, d in enumerate(domains)]
+        samples = list(_balanced_product(contexts, budget))
+        pairs = list(combinations(domains[index], 2))
+        cases = []
+        # Interleave parameter pairs and contexts so a small budget does not
+        # spend all tests on a single context or a single function pair.
+        for diagonal in range(len(samples) + len(pairs) - 1):
+            for pair_index in range(max(0, diagonal - len(samples) + 1), min(len(pairs), diagonal + 1)):
+                ctx = samples[diagonal - pair_index]
+                first, second = pairs[pair_index]
+                left, right = list(ctx), list(ctx)
+                left[index], right[index] = first, second
+                cases.append({"left": left, "right": right})
+                if len(cases) >= budget:
+                    return cases
+        return cases
+    if kind == "constant":
+        if len(binders) % 2:
+            raise Unsupported("invalid constant goal binders")
+        count = len(binders) // 2
+        actual = binders[:count]
+        if [b["type"] for b in actual] != [b["type"] for b in binders[count:]]:
+            raise Unsupported("input tuple types differ")
+        domains = _domains(actual)
+        # Bound tuple materialization; candidate pairs are deterministic.
+        tuples = list(_balanced_product(domains, max(2, budget + 1)))
+        return [{"left": list(a), "right": list(b)} for a, b in islice(combinations(tuples, 2), budget)]
+    if kind in ("always_true", "always_false"):
+        domains = _domains(binders)
+        return [{"left": list(xs)} for xs in _balanced_product(domains, budget)]
+    raise Unsupported(f"unsupported goal kind {kind}")
+
+
+def _application(goal: dict, arguments: list[str]) -> str:
+    return "(" + " ".join([goal["declaration"], *arguments]) + ")"
+
+
+def _observed(goal: dict, arguments: list[str]) -> str:
+    app = _application(goal, arguments)
+    if not goal.get("is_predicate"):
+        return app
+    # This synthesizes an executable Decidable instance; it does not prove the
+    # analysis goal. Failure to synthesize is reported as unsupported testing.
+    dependencies = [d for d in goal.get("unfold_dependencies", []) if IDENT.fullmatch(d)]
+    steps = "; ".join([f"unfold {goal['declaration']}", *(f"try unfold {d}" for d in dependencies), "infer_instance"])
+    return f"(letI : Decidable {app} := (by {steps}); decide {app})"
+
+
+def render_test(module: str, goal: dict, cases: list[dict], marker: str) -> str:
+    if not IDENT.fullmatch(module) or not IDENT.fullmatch(goal["declaration"]):
+        raise Unsupported("unsupported declaration name")
+    lines = [f"import {module}", "import Lean", "open Lean", "", "#eval do", "  let mut found := false", "  let mut tested : Nat := 0"]
+    for i, case in enumerate(cases):
+        left = _observed(goal, case["left"])
+        lines.extend(["  if !found then", "    tested := tested + 1", f"    let left := {left}"])
+        if goal["kind"] in ("always_true", "always_false"):
+            condition = "!left" if goal["kind"] == "always_true" else "left"
+            lines.extend([f"    if {condition} then", "      found := true",
+                          f'      IO.println ("SA_TEST_WITNESS_{marker}:{i}:" ++ (Json.mkObj [("left", toJson (reprStr left))]).compress)'])
+        else:
+            right = _observed(goal, case["right"])
+            lines.extend([f"    let right := {right}", "    if !(decide (left = right)) then", "      found := true",
+                          f'      IO.println ("SA_TEST_WITNESS_{marker}:{i}:" ++ (Json.mkObj [("left", toJson (reprStr left)), ("right", toJson (reprStr right))]).compress)'])
+    lines.append(f'  IO.println s!"SA_TEST_COUNT_{marker}:{{tested}}"')
+    return "\n".join(lines) + "\n"
+
+
+def search_counterexample(lean: str, project: Path, module: str, goal: dict, env: dict[str, str],
+                          out: Path, index: int, budget: int, timeout: int) -> dict:
+    result = {"engine": "bounded_concrete", "budget": budget, "timeout_seconds": timeout}
+    try:
+        cases = generate_cases(goal, budget)
+        if not cases:
+            raise Unsupported("no distinct concrete input pairs generated")
+        marker = secrets.token_hex(12)
+        source = render_test(module, goal, cases, marker)
+    except Unsupported as exc:
+        return {**result, "status": "unsupported", "reason": str(exc)}
+    src = out / f"test-{index:03d}.lean"
+    log = out / f"test-{index:03d}.log"
+    src.write_text(source, encoding="utf-8")
+    try:
+        proc = subprocess.run([lean, str(src)], cwd=project, env=env, capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        log.write_text(f"Concrete evaluation timed out after {timeout}s\n", encoding="utf-8")
+        return {**result, "status": "timeout", "source": src.name, "log": log.name}
+    except OSError as exc:
+        log.write_text(str(exc), encoding="utf-8")
+        return {**result, "status": "error", "reason": str(exc), "source": src.name, "log": log.name}
+    output = proc.stdout + proc.stderr
+    log.write_text(output, encoding="utf-8")
+    if proc.returncode:
+        return {**result, "status": "error", "reason": "concrete evaluation or instance synthesis failed",
+                "source": src.name, "log": log.name}
+    counts = re.findall(rf"(?m)^SA_TEST_COUNT_{marker}:(\d+)\s*$", output)
+    if len(counts) != 1 or not 0 < int(counts[0]) <= len(cases):
+        return {**result, "status": "error", "reason": "invalid evaluation completion marker", "source": src.name, "log": log.name}
+    result.update(tested=int(counts[0]), generated=len(cases), source=src.name, log=log.name)
+    matches = re.findall(rf"(?m)^SA_TEST_WITNESS_{marker}:(\d+):([^\r\n]*)", output)
+    if not matches:
+        return {**result, "status": "no_counterexample"}
+    if len(matches) != 1:
+        return {**result, "status": "error", "reason": "multiple evaluation witness markers"}
+    case_index = int(matches[0][0])
+    if case_index >= result["tested"]:
+        return {**result, "status": "error", "reason": "invalid evaluation witness index"}
+    try:
+        outputs = json.loads(matches[0][1])
+    except json.JSONDecodeError:
+        return {**result, "status": "error", "reason": "invalid evaluation witness output"}
+    required_outputs = {"left", "right"} if "right" in cases[case_index] else {"left"}
+    if not isinstance(outputs, dict) or set(outputs) != required_outputs or not all(isinstance(x, str) for x in outputs.values()):
+        return {**result, "status": "error", "reason": "invalid evaluation witness outputs"}
+    case = cases[case_index]
+    params = goal["binders"]
+    if goal["kind"] == "independent":
+        params = params[:-1]
+    elif goal["kind"] == "constant":
+        params = params[:len(params) // 2]
+    def describe(values: list[str]) -> list[dict]:
+        return [{"parameter_index": i, "name": binder["name"], "type": binder["type"], "expression": value}
+                for i, (binder, value) in enumerate(zip(params, values))]
+    witness = {"left": describe(case["left"]), "outputs": outputs, "case_index": case_index}
+    if "right" in case:
+        witness["right"] = describe(case["right"])
+    return {**result, "status": "counterexample_found", "witness": witness}

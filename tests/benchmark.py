@@ -39,6 +39,12 @@ def compare_case(case: dict, results: list[dict]) -> list[dict]:
         grade = ("match" if status == label else "mismatch") if status in ("valid", "falsified") else "unresolved"
         records.append({"declaration": case["declaration"], "goal": key, "comparison": comparison,
                         "expected": label, "actual": status, "grade": grade,
+                        "preprocessing": result.get("preprocessing"),
+                        "preprocessing_applied": result.get("preprocessing_applied", False),
+                        "submitted_goal": result.get("submitted_goal"),
+                        "result_source": result.get("result_source"),
+                        "backend_status": result.get("backend_status", result["status"]),
+                        "testing": result.get("testing"),
                         "log": result.get("log"), "reason": result.get("reason")})
     return records
 
@@ -52,9 +58,13 @@ def main() -> int:
     p.add_argument("--timeout", type=int, default=60)
     p.add_argument("--jobs", type=int, default=2)
     p.add_argument("--module", action="append", help="run only cases from this module; repeatable")
+    p.add_argument("--no-preprocess", action="store_true", help="compare results without preprocessing")
+    p.add_argument("--no-test-fallback", action="store_true", help="disable concrete testing after backend failure")
+    p.add_argument("--test-budget", type=int, default=32)
+    p.add_argument("--test-timeout", type=int, default=30)
     args = p.parse_args()
-    if args.jobs < 1 or args.timeout < 1:
-        p.error("--jobs and --timeout must be positive")
+    if min(args.jobs, args.timeout, args.test_budget, args.test_timeout) < 1:
+        p.error("jobs, timeouts and test budget must be positive")
     out = args.out.resolve()
     if out.exists() and any(out.iterdir()):
         p.error("--out must be new or empty")
@@ -88,6 +98,11 @@ def main() -> int:
                "--project", str(source_dir), "--lean-path", str(source_dir), "--module", case["module"],
                "--decl", name, "--blaster-path", blaster, "--z3", z3, "--timeout", str(args.timeout),
                "--out", str(result_dir)]
+        if args.no_preprocess:
+            cmd.append("--no-preprocess")
+        if args.no_test_fallback:
+            cmd.append("--no-test-fallback")
+        cmd.extend(["--test-budget", str(args.test_budget), "--test-timeout", str(args.test_timeout)])
         proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         (out / f"{name}.run.log").write_text(proc.stdout + proc.stderr, encoding="utf-8")
         results_path = result_dir / "results.json"
@@ -109,7 +124,8 @@ def main() -> int:
             print(f"Finished {case['declaration']}" + (f": {error}" if error else ""), flush=True)
     records.sort(key=lambda r: (r["declaration"], r["goal"]))
     counts = {key: sum(r["grade"] == key for r in records) for key in ("match", "mismatch", "unresolved")}
-    report = {"labels": "expected_results.json", "selected_modules": args.module,
+    report = {"labels": "expected_results.json", "selected_modules": args.module, "no_preprocess": args.no_preprocess,
+              "test_fallback": not args.no_test_fallback, "test_budget": args.test_budget, "test_timeout": args.test_timeout,
               "counts": counts, "case_failures": failures, "results": records}
     (out / "benchmark.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{counts}; case failures: {len(failures)}; report: {out / 'benchmark.json'}")

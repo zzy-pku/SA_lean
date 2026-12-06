@@ -4,25 +4,38 @@ open Lean Meta Elab Command
 
 namespace SemanticAnalysis
 
-private def emit (name kind : String) (index : Option Nat) (dependencies : Array String) (binders : Array Expr) (goal : Expr) (levels : List Name) (semantics : String := "ordinary") : MetaM Unit := do
+private def emit (name kind : String) (index : Option Nat) (dependencies : Array String) (binders : Array Expr) (goal : Expr) (levels : List Name) (semantics : String := "ordinary") (solverGoal : Option Expr := none) (isPredicate : Bool := false) (isSafe : Bool := false) : MetaM Unit := do
   discard <| inferType goal
   let rendered ← withOptions (fun o => o.setBool `pp.fullNames true) do
     return (← ppExpr goal).pretty
   let binderData ← binders.mapM fun arg => do
     let decl ← arg.fvarId!.getDecl
     let ty ← ppExpr decl.type
-    pure <| Json.mkObj [("name", toJson decl.userName.toString), ("type", toJson ty.pretty)]
+    let bi := match decl.binderInfo with
+      | .default => "explicit"
+      | .implicit => "implicit"
+      | .strictImplicit => "strict_implicit"
+      | .instImplicit => "instance"
+    pure <| Json.mkObj [("name", toJson decl.userName.toString), ("type", toJson ty.pretty), ("binder_info", toJson bi)]
+  let solverRendered ← match solverGoal with
+    | some e => withOptions (fun o => o.setBool `pp.fullNames true) do
+        discard <| inferType e
+        pure (← ppExpr e).pretty
+    | none => pure rendered
+  let preprocessing := if solverGoal.isSome then some "unused_in_elaborated_body" else none
   let msg := Json.mkObj [
     ("declaration", toJson name), ("kind", toJson kind),
     ("parameter_index", toJson index), ("unfold_dependencies", toJson dependencies),
     ("binders", toJson binderData), ("goal", toJson rendered),
-    ("universe_parameters", toJson (levels.map Name.toString)), ("comparison", toJson semantics)]
+    ("universe_parameters", toJson (levels.map Name.toString)), ("comparison", toJson semantics),
+    ("solver_goal", toJson solverRendered), ("preprocessing", toJson preprocessing),
+    ("is_predicate", toJson isPredicate), ("definition_safe", toJson isSafe)]
   (liftM (IO.println s!"SA_GOAL:{msg.compress}") : MetaM Unit)
 
 def generateGoals (name : Name) : MetaM Unit := do
   let info ← getConstInfo name
-  match info with
-  | .defnInfo _ => pure ()
+  let isSafe ← match info with
+  | .defnInfo val => pure (val.safety == .safe)
   | _ => throwError "unsupported: target must be a definition"
   let mut dependencies : Array String := #[]
   if let some value := info.value? then
@@ -34,13 +47,19 @@ def generateGoals (name : Name) : MetaM Unit := do
           dependencies := dependencies.push dep.toString
   let levels := info.levelParams.map Level.param
   let target := mkConst name levels
+  -- Inspect the actual elaborated definition, never source-text occurrence or
+  -- recursive-call syntax. Missing lambdas are conservatively not optimized.
+  let unusedArgs ← match info.value? with
+    | some value => lambdaTelescope value fun valueArgs body => do
+        valueArgs.mapM fun arg => pure (!body.containsFVar arg.fvarId!)
+    | none => pure #[]
   forallTelescope info.type fun args resultType => do
     let isPredicate ← isDefEq resultType (mkSort levelZero)
     let application := mkAppN target args
     if isPredicate then
-      emit name.toString "always_true" none dependencies args (← mkForallFVars args application) info.levelParams
+      emit name.toString "always_true" none dependencies args (← mkForallFVars args application) info.levelParams "ordinary" none true isSafe
       let neg ← mkAppM ``Not #[application]
-      emit name.toString "always_false" none dependencies args (← mkForallFVars args neg) info.levelParams
+      emit name.toString "always_false" none dependencies args (← mkForallFVars args neg) info.levelParams "ordinary" none true isSafe
     else
       forallTelescope info.type fun others _ => do
         let other := mkAppN target others
@@ -48,7 +67,7 @@ def generateGoals (name : Name) : MetaM Unit := do
         let sameType ← isDefEq resultType otherType
         let comparison ← if sameType then mkEq application other else mkAppM ``HEq #[application, other]
         let binders := args ++ others
-        emit name.toString "constant" none dependencies binders (← mkForallFVars binders comparison) info.levelParams (if sameType then "ordinary" else "heterogeneous")
+        emit name.toString "constant" none dependencies binders (← mkForallFVars binders comparison) info.levelParams (if sameType then "ordinary" else "heterogeneous") none false isSafe
     for i in [:args.size] do
       let decl ← args[i]!.fvarId!.getDecl
       let mut dependent := resultType.containsFVar args[i]!.fvarId!
@@ -59,7 +78,8 @@ def generateGoals (name : Name) : MetaM Unit := do
         withLocalDeclD `sa_alternative decl.type fun alternative => do
           let other := mkAppN target (args.set! i alternative)
           let comparison ← if isPredicate then mkAppM ``Iff #[application, other] else mkEq application other
-          emit name.toString "independent" (some i) dependencies (args.push alternative) (← mkForallFVars (args.push alternative) comparison) info.levelParams
+          let optimized := if unusedArgs[i]?.getD false then some (mkConst ``True) else none
+          emit name.toString "independent" (some i) dependencies (args.push alternative) (← mkForallFVars (args.push alternative) comparison) info.levelParams "ordinary" optimized isPredicate isSafe
       else
         forallTelescope info.type fun others _ => do
           let other := mkAppN target others
@@ -69,7 +89,7 @@ def generateGoals (name : Name) : MetaM Unit := do
               let constraint ← mkAppM ``HEq #[args[j]!, others[j]!]
               comparison ← mkArrow constraint comparison
           let binders := args ++ others
-          emit name.toString "independent" (some i) dependencies binders (← mkForallFVars binders comparison) info.levelParams "heterogeneous_fiberwise"
+          emit name.toString "independent" (some i) dependencies binders (← mkForallFVars binders comparison) info.levelParams "heterogeneous_fiberwise" none isPredicate isSafe
 
 syntax (name := semanticGoals) "#semantic_goals " ident : command
 

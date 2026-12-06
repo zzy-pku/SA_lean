@@ -8,12 +8,19 @@ import tempfile
 import unittest
 
 from tests.benchmark import compare_case
+from smt_route.analyze import select_solver_goal
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN = os.environ.get("SA_LEAN")
 
 
 class BenchmarkComparisonTest(unittest.TestCase):
+    def test_original_goal_is_preserved_when_preprocessing_disabled(self):
+        goal = {"goal": "original", "solver_goal": "True", "preprocessing": "unused_in_elaborated_body"}
+        self.assertEqual(select_solver_goal(goal, False), ("True", True))
+        self.assertEqual(select_solver_goal(goal, True), ("original", False))
+        self.assertEqual(select_solver_goal({"goal": "original"}, False), ("original", False))
+
     def test_match_mismatch_and_unresolved_are_distinct(self):
         case = {"declaration": "Example.f", "expected": {"constant": "valid", "independent:0": "falsified", "independent:1": "valid"}}
         results = [{"declaration": "Example.f", "kind": "constant", "parameter_index": None, "status": "valid"},
@@ -31,6 +38,46 @@ class BenchmarkComparisonTest(unittest.TestCase):
 
 @unittest.skipUnless(LEAN, "set SA_LEAN to run Lean integration tests")
 class GoalGenerationTest(unittest.TestCase):
+    def test_recursive_preprocessing_is_conservative(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
+            temp = Path(tmp)
+            build = temp / "smt_route"
+            build.mkdir()
+            env = {**os.environ, "LEAN_PATH": str(temp)}
+            for source, target, cwd in [
+                (ROOT / "smt_route" / "Goals.lean", build / "Goals.olean", ROOT),
+                (ROOT / "examples" / "StructureCases.lean", temp / "StructureCases.olean", ROOT / "examples"),
+                (ROOT / "examples" / "RecursiveCases.lean", temp / "RecursiveCases.olean", ROOT / "examples"),
+            ]:
+                proc = subprocess.run([LEAN, "-o", str(target), str(source)], cwd=cwd, env=env,
+                                      capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            names = ["StructureCases.structural", "StructureCases.evenParity", "StructureCases.oddParity",
+                     "RecursiveCases.unused", "RecursiveCases.usedAtBase", "RecursiveCases.usedInStep",
+                     "RecursiveCases.changedBeforeBase", "RecursiveCases.mutualLeft", "RecursiveCases.mutualRight"]
+            source = temp / "ExtractRecursive.lean"
+            source.write_text("import smt_route.Goals\nimport StructureCases\nimport RecursiveCases\n" +
+                              "".join(f"#semantic_goals {name}\n" for name in names), encoding="utf-8")
+            proc = subprocess.run([LEAN, str(source)], cwd=temp, env=env, capture_output=True,
+                                  text=True, encoding="utf-8")
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            goals = [json.loads(line[8:]) for line in proc.stdout.splitlines() if line.startswith("SA_GOAL:")]
+            for name in names:
+                param = next(g for g in goals if g["declaration"] == name and g["kind"] == "independent"
+                             and g["parameter_index"] == 1)
+                expected_unused = name in {"StructureCases.structural", "StructureCases.evenParity",
+                                           "StructureCases.oddParity", "RecursiveCases.unused"}
+                if expected_unused:
+                    self.assertEqual(param["preprocessing"], "unused_in_elaborated_body", name)
+                    self.assertEqual(param["solver_goal"], "True", name)
+                    self.assertNotEqual(param["goal"], param["solver_goal"], name)
+                else:
+                    self.assertIsNone(param["preprocessing"], name)
+                    self.assertEqual(param["solver_goal"], param["goal"], name)
+                used = next(g for g in goals if g["declaration"] == name and g["kind"] == "independent"
+                            and g["parameter_index"] == 0)
+                self.assertIsNone(used["preprocessing"], name)
+
     def test_structure_case_goals_are_well_formed_and_labelled(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
             temp = Path(tmp)
@@ -89,6 +136,15 @@ class GoalGenerationTest(unittest.TestCase):
             self.assertTrue(any(g["comparison"] == "heterogeneous_fiberwise" for g in goals))
             self.assertTrue(any(g["universe_parameters"] == ["u"] for g in goals))
             self.assertTrue(all(g["kind"] in ("constant", "independent") for g in goals))
+            dependent_n = next(g for g in goals if g["declaration"] == "FunctionCases.dependent"
+                               and g["kind"] == "independent" and g["parameter_index"] == 0)
+            self.assertEqual(dependent_n["comparison"], "heterogeneous_fiberwise")
+            self.assertIsNone(dependent_n["preprocessing"])
+            self.assertEqual(dependent_n["solver_goal"], dependent_n["goal"])
+            dependent_result = next(g for g in goals if g["declaration"] == "FunctionCases.dependentResult"
+                                    and g["kind"] == "independent" and g["parameter_index"] == 0)
+            self.assertEqual(dependent_result["comparison"], "heterogeneous_fiberwise")
+            self.assertIsNone(dependent_result["preprocessing"])
             check = temp / "Reelaborate.lean"
             check.write_text("import FunctionCases\nuniverse u\n" + "".join(
                 f"#check (show Prop from ({g['goal']}))\n" for g in goals), encoding="utf-8")
@@ -124,6 +180,7 @@ class GoalGenerationTest(unittest.TestCase):
                 goals = json.loads((out / "goals.json").read_text(encoding="utf-8"))
                 self.assertEqual(len(goals), 5)
                 self.assertTrue(all(g["status"] == "not_run" for g in json.loads((out / "results.json").read_text(encoding="utf-8"))))
+                self.assertFalse(list(out.glob("test-*.lean")))
                 all_goals[decl] = {(g["kind"], g["parameter_index"]): g["goal"] for g in goals}
             source = temp / "Check.lean"
             source.write_text("import DependencyCase\n" + "".join(
@@ -132,6 +189,35 @@ class GoalGenerationTest(unittest.TestCase):
             checked = subprocess.run([LEAN, str(source)], cwd=temp, env=env, capture_output=True,
                                      text=True, encoding="utf-8")
             self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+
+    @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),
+                         "set SA_BLASTER and SA_Z3 for backend integration")
+    def test_recursive_preprocessing_end_to_end(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
+            temp = Path(tmp)
+            source = temp / "StructureCases.lean"
+            source.write_text((ROOT / "examples" / "StructureCases.lean").read_text(encoding="utf-8"), encoding="utf-8")
+            built = subprocess.run([LEAN, "-o", str(temp / "StructureCases.olean"), str(source)],
+                                   cwd=temp, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+            out = temp / "out"
+            proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
+                "--lean", LEAN, "--project", str(temp), "--lean-path", str(temp),
+                "--module", "StructureCases", "--decl", "StructureCases.structural", "--out", str(out),
+                "--blaster-path", os.environ["SA_BLASTER"], "--z3", os.environ["SA_Z3"], "--timeout", "60"],
+                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=300)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            results = json.loads((out / "results.json").read_text(encoding="utf-8"))
+            goal = next(r for r in results if r["kind"] == "independent" and r["parameter_index"] == 1)
+            self.assertEqual(goal["status"], "valid")
+            self.assertTrue(goal["preprocessing_applied"])
+            self.assertEqual(goal["submitted_goal"], "True")
+            self.assertIn("StructureCases.structural", goal["goal"])
+            query = (out / "query-002.lean").read_text(encoding="utf-8")
+            self.assertIn("Original goal before", query)
+            self.assertIn("[True]", query)
+            self.assertFalse(list(out.glob("validate-*.lean")))
+            self.assertFalse(list(out.glob("test-*.lean")))
 
     @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),
                          "set SA_BLASTER and SA_Z3 for backend integration")

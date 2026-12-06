@@ -22,6 +22,16 @@ private partial def shape (e : Expr) (depth : Nat := 0) : MetaM Json := do
       if f == ``List && args.size == 1 then return Json.mkObj [("kind", toJson "list"), ("element", ← shape args[0]! (depth+1))]
       if f == ``Option && args.size == 1 then return Json.mkObj [("kind", toJson "option"), ("element", ← shape args[0]! (depth+1))]
       if f == ``Prod && args.size == 2 then return Json.mkObj [("kind", toJson "product"), ("first", ← shape args[0]! (depth+1)), ("second", ← shape args[1]! (depth+1))]
+      let env ← getEnv
+      if args.isEmpty then
+        if let some (.inductInfo ind) := env.find? f then
+          let sort ← whnf (← inferType e)
+          let nullary := ind.ctors.all fun ctor => match env.find? ctor with
+            | some (.ctorInfo c) => c.numParams == 0 && c.numFields == 0 && !c.isUnsafe
+            | _ => false
+          if ind.numParams == 0 && ind.numIndices == 0 && ind.levelParams.isEmpty && !ind.isUnsafe && sort != mkSort levelZero && nullary then
+            return Json.mkObj [("kind", toJson "enum"), ("name", toJson f.toString),
+                               ("constructors", toJson (ind.ctors.map Name.toString))]
       return Json.mkObj [("kind", toJson "unknown")]
 
 

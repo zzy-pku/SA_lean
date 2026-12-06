@@ -75,6 +75,13 @@ def _shape_type(shape, depth=0):
     kind = shape.get("kind")
     if kind == "base" and set(shape) == {"kind", "name"} and shape["name"] in {"Nat", "Int", "Bool", "Prop"}:
         return ("base", shape["name"])
+    if kind == "enum" and set(shape) == {"kind", "name", "constructors"}:
+        name, constructors = shape["name"], shape["constructors"]
+        if (not isinstance(name, str) or not IDENT.fullmatch(name) or not isinstance(constructors, list)
+                or not constructors or not all(isinstance(c, str) and IDENT.fullmatch(c) and c.startswith(name + ".") for c in constructors)
+                or len(set(constructors)) != len(constructors)):
+            raise Unsupported("unsupported or empty enumeration")
+        return ("enum", name, tuple(constructors[:8]))
     if kind in {"list", "option"} and set(shape) == {"kind", "element"}:
         return (kind, _shape_type(shape["element"], depth + 1))
     if kind in {"arrow", "product"}:
@@ -85,7 +92,7 @@ def _shape_type(shape, depth=0):
 
 
 def _type_text(ty) -> str:
-    if ty[0] == "base":
+    if ty[0] in {"base", "enum"}:
         return ty[1]
     if ty[0] in {"list", "option"}:
         return f"({'List' if ty[0] == 'list' else 'Option'} {_type_text(ty[1])})"
@@ -94,7 +101,7 @@ def _type_text(ty) -> str:
 
 
 def _type_depth(ty) -> int:
-    if ty[0] == "base":
+    if ty[0] in {"base", "enum"}:
         return 0
     if ty[0] in {"list", "option"}:
         return 1 + _type_depth(ty[1])
@@ -106,6 +113,8 @@ def _type_values(ty, depth: int = 0) -> list[str]:
         raise Unsupported("function nesting depth exceeds generator limit")
     if ty[0] == "base":
         return ["True", "False"] if ty[1] == "Prop" else VALUES[ty[1]]
+    if ty[0] == "enum":
+        return [f"({constructor} : {ty[1]})" for constructor in ty[2]]
     if ty[0] in {"list", "option"}:
         if ty[1] == ("base", "Prop"):
             raise Unsupported("container of propositions is not supported")

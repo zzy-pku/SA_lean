@@ -30,6 +30,41 @@ def indexedHigherOrder (h : (Nat → Nat) → Nat) : Nat :=
   let n := h (fun x => x + 1)
   readIndex n ⟨n, Nat.lt_succ_self n⟩
 
+inductive Traffic where
+  | red | amber | green
+  deriving Repr, DecidableEq
+
+inductive Payload where
+  | none
+  | item (n : Nat)
+  deriving Repr, DecidableEq
+
+abbrev AliasedTraffic := Traffic
+
+def indexedTraffic (state : AliasedTraffic) : Nat :=
+  let n := match state with
+    | .red => 0
+    | .amber => 1
+    | .green => 2
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+
+def indexedTrafficList (states : List Traffic) : Nat :=
+  let n := states.length
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+
+def indexedTrafficStable (state : Traffic) : Nat :=
+  let n := match state with
+    | .red => 0
+    | .amber => 1
+    | .green => 2
+  fixedIndex n ⟨n, Nat.lt_succ_self n⟩
+
+def indexedPayload (p : Payload) : Nat :=
+  let n := match p with
+    | .none => 0
+    | .item n => n
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+
 abbrev AliasedOptionList := List (Option Nat)
 def indexedList (xs : List Nat) : Nat :=
   let n := xs.length

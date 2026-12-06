@@ -68,6 +68,20 @@ class CandidateGenerationTest(unittest.TestCase):
         self.assertIn("List", cases[0]["left"][0])
         self.assertIn("Option", cases[0]["right"][0])
 
+    def test_enumeration_metadata_is_bounded_and_validated(self):
+        constructors = [f"Color.c{i}" for i in range(12)]
+        shape = {"kind": "enum", "name": "Color", "constructors": constructors}
+        goal = {"kind": "independent", "parameter_index": 0, "comparison": "ordinary", "definition_safe": True,
+                "binders": [{**binder("x", "Color"), "type_shape": shape},
+                            {**binder("alt", "Color"), "type_shape": shape}]}
+        cases = generate_cases(goal, 100)
+        self.assertEqual(len(cases), 28)
+        self.assertTrue(all("Color.c8" not in str(case) for case in cases))
+        for invalid in ([], ["Other.c"], ["Color.c; bad"], ["Color.c", "Color.c"]):
+            goal["binders"][0]["type_shape"] = {**shape, "constructors": invalid}
+            with self.assertRaises(Unsupported):
+                generate_cases(goal, 5)
+
     def test_timeout_and_missing_marker_never_create_a_result(self):
         goal = {"kind": "independent", "declaration": "Example.f", "parameter_index": 0,
                 "comparison": "ordinary", "universe_parameters": [], "is_predicate": False,
@@ -179,6 +193,20 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
         self.assertEqual(results[1]["backend_status"], "error")
         self.assertEqual(results[1]["testing"]["status"], "unsupported")
 
+    def test_enum_fallback_and_field_bearing_constructor_boundary(self):
+        code, _, results = self.run_tool("indexedTraffic", ["error", "error"], "enum")
+        self.assertEqual(code, 0)
+        for result in results:
+            self.assertEqual((result["backend_status"], result["status"], result["result_source"]),
+                             ("error", "falsified", "concrete_testing"))
+            self.assertEqual(result["testing"]["witness"]["outputs"], {"left": "0", "right": "1"})
+        _, _, nested = self.run_tool("indexedTrafficList", ["error", "error"], "enum-list")
+        self.assertTrue(all(r["status"] == "falsified" and r["result_source"] == "concrete_testing" for r in nested))
+        _, _, stable = self.run_tool("indexedTrafficStable", ["error", "error"], "enum-stable")
+        self.assertTrue(all(r["status"] == "error" and r["testing"]["status"] == "no_counterexample" for r in stable))
+        _, _, payload = self.run_tool("indexedPayload", ["error", "error"], "payload")
+        self.assertTrue(all(r["status"] == "error" and r["testing"]["status"] == "unsupported" for r in payload))
+
     def test_unsafe_definition_is_not_executed(self):
         _, out, results = self.run_tool("unsafeId", ["valid", "unknown"])
         self.assertEqual(results[1]["status"], "unknown")
@@ -211,7 +239,7 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),
                          "set SA_BLASTER and SA_Z3 for real backend fallback")
     def test_real_backend_error_and_concrete_witness(self):
-        for name in ("indexedCall", "indexedHigher", "indexedHigherOrder", "indexedList", "indexedOption", "indexedProduct", "indexedAlias"):
+        for name in ("indexedCall", "indexedHigher", "indexedHigherOrder", "indexedList", "indexedOption", "indexedProduct", "indexedAlias", "indexedTraffic"):
             with self.subTest(name=name):
                 out = self.temp / ("Falsified-" + name)
                 proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
@@ -227,6 +255,35 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
                     self.assertEqual((result["backend_status"], result["status"], result["result_source"]),
                                      ("error", "falsified", "concrete_testing"))
                     self.assertNotEqual(result["testing"]["witness"]["outputs"]["left"], result["testing"]["witness"]["outputs"]["right"])
+                    self.assertIn("Fin", (out / result["log"]).read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),
+                         "set SA_BLASTER and SA_Z3 for real enum boundary")
+    def test_real_enum_fallback_and_field_boundary(self):
+        cases = (("indexedTraffic", "falsified", "counterexample_found", 0),
+                 ("indexedTrafficList", "falsified", "counterexample_found", 0),
+                 ("indexedTrafficStable", "error", "no_counterexample", 2),
+                 ("indexedPayload", "error", "unsupported", 2))
+        for name, expected_status, expected_testing, expected_exit in cases:
+            with self.subTest(name=name):
+                out = self.temp / name
+                proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
+                    "--lean", LEAN, "--project", str(self.temp), "--lean-path", str(self.temp),
+                    "--module", "FallbackCases", "--decl", "FallbackCases." + name, "--out", str(out),
+                    "--blaster-path", os.environ["SA_BLASTER"], "--z3", os.environ["SA_Z3"],
+                    "--timeout", "60", "--test-budget", "8"],
+                    cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=300)
+                self.assertEqual(proc.returncode, expected_exit, proc.stdout + proc.stderr)
+                results = json.loads((out / "results.json").read_text(encoding="utf-8"))
+                self.assertEqual(len(results), 2)
+                for result in results:
+                    self.assertEqual(result["backend_status"], "error")
+                    self.assertEqual(result["status"], expected_status)
+                    self.assertEqual(result["testing"]["status"], expected_testing)
+                    if expected_status == "falsified":
+                        self.assertEqual(result["result_source"], "concrete_testing")
+                        self.assertNotEqual(result["testing"]["witness"]["outputs"]["left"],
+                                            result["testing"]["witness"]["outputs"]["right"])
                     self.assertIn("Fin", (out / result["log"]).read_text(encoding="utf-8"))
 
     @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),

@@ -1,6 +1,7 @@
 """Bounded concrete counterexample search; this is not symbolic execution."""
 from __future__ import annotations
 
+from functools import lru_cache
 from heapq import heappop, heappush
 from itertools import combinations, islice
 from pathlib import Path
@@ -82,8 +83,11 @@ def _shape_type(shape, depth=0):
                 or len(set(constructors)) != len(constructors)):
             raise Unsupported("unsupported or empty enumeration")
         return ("enum", name, tuple(constructors[:8]))
-    if kind == "inductive" and set(shape) == {"kind", "name", "constructors"}:
+    if kind == "inductive" and set(shape) in ({"kind", "name", "constructors"}, {"kind", "name", "constructors", "recursive"}):
         name, constructors = shape["name"], shape["constructors"]
+        recursive = shape.get("recursive", False)
+        if type(recursive) is not bool:
+            raise Unsupported("invalid recursive metadata")
         if not isinstance(name, str) or not IDENT.fullmatch(name) or not isinstance(constructors, list):
             raise Unsupported("unsupported inductive metadata")
         usable = []
@@ -99,7 +103,9 @@ def _shape_type(shape, depth=0):
             if not constructor["usable"] or len(constructor["fields"]) > 4:
                 continue
             try:
-                fields = tuple(_shape_type(field, depth + 1) for field in constructor["fields"])
+                fields = tuple(("recursive_ref", name) if recursive and isinstance(field, dict)
+                               and field == {"kind": "recursive_ref", "name": name}
+                               else _shape_type(field, depth + 1) for field in constructor["fields"])
             except Unsupported:
                 continue
             usable.append((cname, fields))
@@ -125,7 +131,7 @@ def _type_text(ty) -> str:
 
 
 def _type_depth(ty) -> int:
-    if ty[0] in {"base", "enum"}:
+    if ty[0] in {"base", "enum", "recursive_ref"}:
         return 0
     if ty[0] == "inductive":
         return 1 + max((_type_depth(field) for _, fields in ty[2] for field in fields), default=-1)
@@ -142,15 +148,35 @@ def _type_values(ty, depth: int = 0) -> list[str]:
     if ty[0] == "enum":
         return [f"({constructor} : {ty[1]})" for constructor in ty[2]]
     if ty[0] == "inductive":
-        groups = []
-        for constructor, fields in ty[2]:
-            try:
-                domains = [_type_values(field, depth + 1)[:2] for field in fields]
-            except Unsupported:
-                continue
-            groups.append([f"({constructor}{''.join(' ' + value for value in values)} : {ty[1]})"
-                           for values in _balanced_product(domains, 4)])
-        values = [group[i] for i in range(4) for group in groups if i < len(group)][:16]
+        @lru_cache(maxsize=3)
+        def build(remaining: int) -> list[tuple[str, int]]:
+            groups = []
+            for constructor, fields in ty[2]:
+                if remaining == 0 and any(field[0] == "recursive_ref" for field in fields):
+                    continue
+                try:
+                    domains = []
+                    for field in fields:
+                        if field[0] == "recursive_ref":
+                            candidates = build(remaining - 1)
+                            if not candidates:
+                                domains.append([])
+                                continue
+                            shallowest = min(candidates, key=lambda item: item[1])
+                            deepest = max(candidates, key=lambda item: item[1])
+                            domains.append([shallowest] if deepest == shallowest else [shallowest, deepest])
+                        else:
+                            domains.append([(value, 0) for value in _type_values(field, depth + 1)[:2]])
+                except Unsupported:
+                    continue
+                if any(not domain for domain in domains):
+                    continue
+                is_recursive = any(field[0] == "recursive_ref" for field in fields)
+                groups.append([(f"({constructor}{''.join(' ' + value for value, _ in values)} : {ty[1]})",
+                                1 + max((level for _, level in values), default=0) if is_recursive else 0)
+                               for values in _balanced_product(domains, 4)])
+            return [group[i] for i in range(4) for group in groups if i < len(group)][:16]
+        values = [value for value, _ in build(2)]
         if not values:
             raise Unsupported("no values generated for inductive type")
         return values

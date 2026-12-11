@@ -101,6 +101,24 @@ class CandidateGenerationTest(unittest.TestCase):
         with self.assertRaises(Unsupported):
             generate_cases(goal, 5)
 
+    def test_recursive_two_leaves_still_generate_depth_two(self):
+        shape = {"kind": "inductive", "name": "Tree", "recursive": True, "constructors": [
+            {"name": "Tree.a", "usable": True, "fields": []},
+            {"name": "Tree.b", "usable": True, "fields": []},
+            {"name": "Tree.node", "usable": True, "fields": [{"kind": "recursive_ref", "name": "Tree"}]},
+        ]}
+        goal = {"kind": "independent", "parameter_index": 0, "comparison": "ordinary", "definition_safe": True,
+                "binders": [{**binder("x", "Tree"), "type_shape": shape},
+                            {**binder("alt", "Tree"), "type_shape": shape}]}
+        for constructors in (shape["constructors"], [shape["constructors"][-1], *shape["constructors"][:-1]]):
+            current = {**shape, "constructors": constructors}
+            goal["binders"][0]["type_shape"] = current
+            goal["binders"][1]["type_shape"] = current
+            cases = generate_cases(goal, 32)
+            expressions = [case[side][0] for case in cases for side in ("left", "right")]
+            self.assertTrue(any(value.count("Tree.node") == 1 for value in expressions))
+            self.assertTrue(any(value.count("Tree.node") >= 2 for value in expressions))
+
     def test_timeout_and_missing_marker_never_create_a_result(self):
         goal = {"kind": "independent", "declaration": "Example.f", "parameter_index": 0,
                 "comparison": "ordinary", "universe_parameters": [], "is_predicate": False,
@@ -230,9 +248,65 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
                                  ("error", "falsified", "concrete_testing"))
                 witness = result["testing"]["witness"]
                 self.assertNotEqual(witness["outputs"]["left"], witness["outputs"]["right"])
-        for name in ("indexedTree", "indexedDependentPacket"):
+        for name in ("indexedTree", "indexedNodeOnly", "indexedDeepNode"):
+            _, _, results = self.run_tool(name, ["error", "error"], name)
+            for result in results:
+                self.assertEqual((result["backend_status"], result["status"], result["result_source"]),
+                                 ("error", "falsified", "concrete_testing"))
+                witness = result["testing"]["witness"]
+                self.assertNotEqual(witness["outputs"]["left"], witness["outputs"]["right"])
+                if name == "indexedNodeOnly":
+                    arguments = str(witness["left"]) + str(witness["right"])
+                    self.assertIn("RecursiveTree.node", arguments)
+                    self.assertIn("RecursiveTree.leaf", arguments)
+                if name == "indexedDeepNode":
+                    arguments = str(witness["left"]) + str(witness["right"])
+                    self.assertGreaterEqual(arguments.count("RecursiveTree.node"), 2)
+        _, _, stable_tree = self.run_tool("indexedTreeStable", ["error", "error"], "stable-tree")
+        self.assertTrue(all(r["status"] == "error" and r["testing"]["status"] == "no_counterexample" for r in stable_tree))
+        for name in ("indexedNoLeaf", "indexedDependentPacket"):
             _, _, results = self.run_tool(name, ["error", "error"], name)
             self.assertTrue(all(r["status"] == "error" and r["testing"]["status"] == "unsupported" for r in results))
+
+    def test_nested_recursive_and_mutual_types_stay_outside_supported_constructors(self):
+        source = self.temp / "NestedRecursiveCases.lean"
+        source.write_text("""import Lean
+namespace NestedRecursiveCases
+inductive Rose where
+  | tip
+  | branch (children : List Rose)
+mutual
+  inductive Left where
+    | base
+    | more (right : Right)
+  inductive Right where
+    | base
+    | more (left : Left)
+end
+def roseValue (x : Rose) : Nat := match x with
+  | .tip => 0
+  | .branch _ => 1
+def leftValue (x : Left) : Nat := match x with
+  | .base => 0
+  | .more _ => 1
+end NestedRecursiveCases
+""", encoding="utf-8")
+        built = subprocess.run([LEAN, "-o", str(self.temp / "NestedRecursiveCases.olean"), str(source)],
+            cwd=self.temp, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+        for name in ("roseValue", "leftValue"):
+            out = self.temp / (name + "-metadata")
+            proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
+                "--lean", LEAN, "--project", str(self.temp), "--lean-path", str(self.temp),
+                "--module", "NestedRecursiveCases", "--decl", "NestedRecursiveCases." + name,
+                "--out", str(out)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            goals = json.loads((out / "goals.json").read_text(encoding="utf-8"))
+            goal = next(g for g in goals if g["kind"] == "independent")
+            shape = goal["binders"][0]["type_shape"]
+            self.assertEqual(shape["kind"], "unknown")
+            with self.assertRaises(Unsupported):
+                generate_cases(goal, 8)
 
     def test_unsafe_definition_is_not_executed(self):
         _, out, results = self.run_tool("unsafeId", ["valid", "unknown"])
@@ -292,7 +366,10 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
                  ("indexedTrafficStable", "error", "no_counterexample", 2),
                  ("indexedPayload", "falsified", "counterexample_found", 0),
                  ("indexedPacket", "falsified", "counterexample_found", 0),
-                 ("indexedTree", "error", "unsupported", 2),
+                 ("indexedTree", "falsified", "counterexample_found", 0),
+                 ("indexedNodeOnly", "falsified", "counterexample_found", 0),
+                 ("indexedDeepNode", "falsified", "counterexample_found", 0),
+                 ("indexedTreeStable", "error", "no_counterexample", 2),
                  ("indexedDependentPacket", "error", "unsupported", 2))
         for name, expected_status, expected_testing, expected_exit in cases:
             with self.subTest(name=name):
@@ -315,6 +392,21 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
                         self.assertNotEqual(result["testing"]["witness"]["outputs"]["left"],
                                             result["testing"]["witness"]["outputs"]["right"])
                     self.assertIn("Fin", (out / result["log"]).read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),
+                         "set SA_BLASTER and SA_Z3 for empty-type backend result")
+    def test_real_uninhabited_recursive_type_is_vacuously_valid(self):
+        out = self.temp / "uninhabited"
+        proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
+            "--lean", LEAN, "--project", str(self.temp), "--lean-path", str(self.temp),
+            "--module", "FallbackCases", "--decl", "FallbackCases.indexedNoLeaf", "--out", str(out),
+            "--blaster-path", os.environ["SA_BLASTER"], "--z3", os.environ["SA_Z3"],
+            "--timeout", "60", "--test-budget", "8"],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=300)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        results = json.loads((out / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(results), 2)
+        self.assertTrue(all(r["status"] == "valid" and r["result_source"] == "backend" and "testing" not in r for r in results))
 
     @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),
                          "set SA_BLASTER and SA_Z3 for real backend regression")

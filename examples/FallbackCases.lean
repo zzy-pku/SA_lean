@@ -48,6 +48,9 @@ inductive RecursiveTree where
   | node (left right : RecursiveTree)
   deriving Repr
 
+inductive NoLeaf where
+  | step (tail : NoLeaf)
+
 inductive DependentPacket where
   | packet (size : Nat) (index : Fin (size + 1))
   deriving Repr
@@ -62,6 +65,29 @@ def indexedTree (tree : RecursiveTree) : Nat :=
     | .leaf value => value
     | .node _ _ => 0
   readIndex n ⟨n, Nat.lt_succ_self n⟩
+
+def indexedNodeOnly (tree : RecursiveTree) : Nat :=
+  let n := match tree with
+    | .leaf _ => 0
+    | .node _ _ => 1
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+
+def indexedDeepNode (tree : RecursiveTree) : Nat :=
+  let n := match tree with
+    | .node (.node _ _) _ => 1
+    | .node _ (.node _ _) => 1
+    | _ => 0
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+
+def indexedTreeStable (tree : RecursiveTree) : Nat :=
+  let n := match tree with
+    | .leaf value => value
+    | .node _ _ => 0
+  fixedIndex n ⟨n, Nat.lt_succ_self n⟩
+
+def indexedNoLeaf (tree : NoLeaf) : Nat :=
+  match tree with
+  | .step _ => readIndex 0 ⟨0, Nat.lt_succ_self 0⟩
 
 def indexedDependentPacket (packet : DependentPacket) : Nat :=
   let n := match packet with

@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | 索引类型 `Fin (n+1)`、`HEq`：`FunctionCases.dependent`、`dependentResult` | Lean-blaster 转换错误；当前具体测试回退也不生成依赖参数 | 需要明确输入对语义、构造合法依赖值，再确定独立于 Lean-blaster 的执行/编码方案 |
 | 类型类实例：`FunctionCases.withInstance` | 某些查询报元变量错误；隐式及实例参数暂无回退生成 | 检查实例合成、参数语义及可复现具体实例 |
-| 容器输入：`FallbackCases.indexedList`、`indexedOption`、`indexedProduct`、`indexedAlias` | 后端无法处理内部 `Fin`；具体回退可生成有限的列表、可选值和二元积并找到反例 | 数组、自定义类型和任意递归数据结构仍需扩展；有限生成不能证明无反例 |
+| 容器输入：`FallbackCases.indexedList`、`indexedOption`、`indexedProduct`、`indexedAlias` | 后端无法处理内部 `Fin`；具体回退可生成有限的列表、可选值和二元积并找到反例 | 数组、一般递归数据结构和依赖字段仍需扩展；有限生成不能证明无反例 |
 | 递归参数仅在源码中传递：`StructureCases.structural` | 原始 SMT 查询超时；在 elaboration 后确实未使用的参数可安全简化 | 参数仍出现在内核体但语义抵消、或需要归纳的递归函数仍可能未知；需更多正反案例 |
 | 分支条件下的依赖：`StructureCases.ifSelect` | 当前只报告全输入域的参数独立性 | 需要设计并生成带前置条件的目标；不能把整体依赖解释为每条路径都依赖 |
 | 高阶值、泛型、不可计算命题 | 只有有限类型/模板可用于具体测试；不可计算目标可能无法执行 | 扩展类型驱动生成器和比较策略；测试未发现反例不能证明独立 |
@@ -58,6 +58,14 @@
 
 ### 自定义枚举及带字段类型
 
-`FallbackCases.indexedTraffic` 接受自定义三值枚举（通过别名传入），后端因内部 `Fin` 无法转换，测试回退生成 `Traffic.red` 和 `Traffic.amber`，分别观察到 0 和 1，为常值性与独立性均找到反例。`indexedTrafficStable` 对所有枚举值均返回 7，后端失败且测试未发现反例，结果保持未解决。`indexedPayload` 的构造器带有 `Nat` 字段，后端报错后回退标记为 `unsupported`，即使该函数实际依赖参数，也不臆造结论。构造器来自 Lean 内核环境，当前只处理无参数、无索引、非命题、构造器均无字段的安全类型，最多选择前 8 个值；并非任意类型生成，也不因穷举了某个枚举就把测试结果提升为证明。
+`FallbackCases.indexedTraffic` 接受自定义三值枚举（通过别名传入），后端因内部 `Fin` 无法转换，测试回退生成 `Traffic.red` 和 `Traffic.amber`，分别观察到 0 和 1，为常值性与独立性均找到反例。`indexedTrafficStable` 对所有枚举值均返回 7，后端失败且测试未发现反例，结果保持未解决。在该次枚举回归中，`indexedPayload` 的构造器带有 `Nat` 字段，后端报错后回退标记为 `unsupported`。该限制随后已部分扩展，见下节；当时结果保留了未解决状态。构造器来自 Lean 内核环境，并非任意类型生成，也不因穷举了某个枚举就把测试结果提升为证明。
 
 本次回归：完整测试运行 46 项，其中 38 项通过、8 项因未配置真实后端或 Lake 而跳过。另配置 Lean-blaster/Z3 运行 4 个枚举对照定义：`indexedTraffic` 与 `indexedTrafficList` 的 4 个目标均得到具体反例；`indexedTrafficStable` 和 `indexedPayload` 的 4 个目标均保留未解决状态。
+
+### 带普通字段的非递归类型
+
+`indexedPayload` 的 `none` 和 `item 1` 以及 `indexedPacket` 的 `packet 0 false` 和 `packet 0 true` 均可作为合法输入对：在真实后端因内部 `Fin` 转换失败后，具体执行观察到不同输出，为常值性和参数独立性提供反例。对照的 `indexedTree` 使用递归类型，`indexedDependentPacket` 的 `Fin (size + 1)` 字段依赖前面的字段；当前回退不为这些类型生成值，保留后端错误及 `unsupported`，尽管人工标注两者均依赖输入。恒定的 `indexedTrafficStable` 没有找到反例时也继续保持未解决。
+
+该策略限于无参数、无索引、非命题且非递归的安全类型，只考虑前 8 个构造器；每个构造器最多 4 个字段，跳过隐式、依赖或未支持字段。每字段最多取 2 个值，每构造器最多取 4 组字段组合，每个类型最多保留 16 个候选，再由测试预算约束。即使生成了有限反例，它也只是具体执行证据；没有找到反例不能证明性质成立。
+
+带字段扩展回归：完整测试运行 47 项，其中 39 项通过、8 项因未配置真实后端或 Lake 而跳过；另配置 Lean-blaster/Z3 后，7 个定义的 14 个目标对照测试通过。

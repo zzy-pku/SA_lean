@@ -39,6 +39,35 @@ inductive Payload where
   | item (n : Nat)
   deriving Repr, DecidableEq
 
+inductive Packet where
+  | packet (value : Nat) (enabled : Bool)
+  deriving Repr, DecidableEq
+
+inductive RecursiveTree where
+  | leaf (value : Nat)
+  | node (left right : RecursiveTree)
+  deriving Repr
+
+inductive DependentPacket where
+  | packet (size : Nat) (index : Fin (size + 1))
+  deriving Repr
+
+def indexedPacket (packet : Packet) : Nat :=
+  let n := match packet with
+    | .packet value enabled => if enabled then value + 1 else value
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+
+def indexedTree (tree : RecursiveTree) : Nat :=
+  let n := match tree with
+    | .leaf value => value
+    | .node _ _ => 0
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+
+def indexedDependentPacket (packet : DependentPacket) : Nat :=
+  let n := match packet with
+    | .packet _ index => index.val
+  readIndex n ⟨n, Nat.lt_succ_self n⟩
+
 abbrev AliasedTraffic := Traffic
 
 def indexedTraffic (state : AliasedTraffic) : Nat :=

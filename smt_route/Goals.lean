@@ -29,9 +29,31 @@ private partial def shape (e : Expr) (depth : Nat := 0) : MetaM Json := do
           let nullary := ind.ctors.all fun ctor => match env.find? ctor with
             | some (.ctorInfo c) => c.numParams == 0 && c.numFields == 0 && !c.isUnsafe
             | _ => false
-          if ind.numParams == 0 && ind.numIndices == 0 && ind.levelParams.isEmpty && !ind.isUnsafe && sort != mkSort levelZero && nullary then
-            return Json.mkObj [("kind", toJson "enum"), ("name", toJson f.toString),
-                               ("constructors", toJson (ind.ctors.map Name.toString))]
+          if ind.numParams == 0 && ind.numIndices == 0 && ind.levelParams.isEmpty && !ind.isUnsafe && sort != mkSort levelZero then
+            if nullary then
+              return Json.mkObj [("kind", toJson "enum"), ("name", toJson f.toString),
+                                 ("constructors", toJson (ind.ctors.map Name.toString))]
+            if !ind.isRec then
+              let mut constructors : Array Json := #[]
+              for ctorName in ind.ctors do
+                if let some (.ctorInfo ctor) := env.find? ctorName then
+                  let entry ← forallTelescope ctor.type fun fields _ => do
+                    let mut usable := !ctor.isUnsafe && fields.size == ctor.numFields && fields.size ≤ 4
+                    for i in [:fields.size] do
+                      let decl ← fields[i]!.fvarId!.getDecl
+                      if decl.binderInfo != .default then usable := false
+                      for j in [:i] do
+                        if decl.type.containsFVar fields[j]!.fvarId! then usable := false
+                    let mut fieldShapes : Array Json := #[]
+                    if usable then
+                      for field in fields do
+                        let decl ← field.fvarId!.getDecl
+                        fieldShapes := fieldShapes.push (← shape decl.type (depth+1))
+                    pure <| Json.mkObj [("name", toJson ctorName.toString), ("usable", toJson usable),
+                                        ("fields", toJson fieldShapes)]
+                  constructors := constructors.push entry
+              return Json.mkObj [("kind", toJson "inductive"), ("name", toJson f.toString),
+                                 ("constructors", toJson constructors)]
       return Json.mkObj [("kind", toJson "unknown")]
 
 

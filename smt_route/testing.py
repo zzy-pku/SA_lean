@@ -82,6 +82,30 @@ def _shape_type(shape, depth=0):
                 or len(set(constructors)) != len(constructors)):
             raise Unsupported("unsupported or empty enumeration")
         return ("enum", name, tuple(constructors[:8]))
+    if kind == "inductive" and set(shape) == {"kind", "name", "constructors"}:
+        name, constructors = shape["name"], shape["constructors"]
+        if not isinstance(name, str) or not IDENT.fullmatch(name) or not isinstance(constructors, list):
+            raise Unsupported("unsupported inductive metadata")
+        usable = []
+        seen = set()
+        for constructor in constructors[:8]:
+            if (not isinstance(constructor, dict) or set(constructor) != {"name", "usable", "fields"}
+                    or type(constructor["usable"]) is not bool or not isinstance(constructor["fields"], list)):
+                raise Unsupported("malformed constructor metadata")
+            cname = constructor["name"]
+            if not isinstance(cname, str) or not IDENT.fullmatch(cname) or not cname.startswith(name + ".") or cname in seen:
+                raise Unsupported("invalid constructor name")
+            seen.add(cname)
+            if not constructor["usable"] or len(constructor["fields"]) > 4:
+                continue
+            try:
+                fields = tuple(_shape_type(field, depth + 1) for field in constructor["fields"])
+            except Unsupported:
+                continue
+            usable.append((cname, fields))
+        if not usable:
+            raise Unsupported("no supported constructors for inductive type")
+        return ("inductive", name, tuple(usable))
     if kind in {"list", "option"} and set(shape) == {"kind", "element"}:
         return (kind, _shape_type(shape["element"], depth + 1))
     if kind in {"arrow", "product"}:
@@ -92,7 +116,7 @@ def _shape_type(shape, depth=0):
 
 
 def _type_text(ty) -> str:
-    if ty[0] in {"base", "enum"}:
+    if ty[0] in {"base", "enum", "inductive"}:
         return ty[1]
     if ty[0] in {"list", "option"}:
         return f"({'List' if ty[0] == 'list' else 'Option'} {_type_text(ty[1])})"
@@ -103,6 +127,8 @@ def _type_text(ty) -> str:
 def _type_depth(ty) -> int:
     if ty[0] in {"base", "enum"}:
         return 0
+    if ty[0] == "inductive":
+        return 1 + max((_type_depth(field) for _, fields in ty[2] for field in fields), default=-1)
     if ty[0] in {"list", "option"}:
         return 1 + _type_depth(ty[1])
     return 1 + max(_type_depth(ty[1]), _type_depth(ty[2]))
@@ -115,6 +141,19 @@ def _type_values(ty, depth: int = 0) -> list[str]:
         return ["True", "False"] if ty[1] == "Prop" else VALUES[ty[1]]
     if ty[0] == "enum":
         return [f"({constructor} : {ty[1]})" for constructor in ty[2]]
+    if ty[0] == "inductive":
+        groups = []
+        for constructor, fields in ty[2]:
+            try:
+                domains = [_type_values(field, depth + 1)[:2] for field in fields]
+            except Unsupported:
+                continue
+            groups.append([f"({constructor}{''.join(' ' + value for value in values)} : {ty[1]})"
+                           for values in _balanced_product(domains, 4)])
+        values = [group[i] for i in range(4) for group in groups if i < len(group)][:16]
+        if not values:
+            raise Unsupported("no values generated for inductive type")
+        return values
     if ty[0] in {"list", "option"}:
         if ty[1] == ("base", "Prop"):
             raise Unsupported("container of propositions is not supported")

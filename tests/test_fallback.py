@@ -82,6 +82,25 @@ class CandidateGenerationTest(unittest.TestCase):
             with self.assertRaises(Unsupported):
                 generate_cases(goal, 5)
 
+    def test_constructor_metadata_requires_safe_names_and_ignores_unsupported_fields(self):
+        shape = {"kind": "inductive", "name": "Box", "constructors": [
+            {"name": "Box.empty", "usable": True, "fields": []},
+            {"name": "Box.value", "usable": True, "fields": [{"kind": "base", "name": "Nat"}]},
+            {"name": "Box.dependent", "usable": False, "fields": [{"kind": "unknown"}]},
+        ]}
+        goal = {"kind": "independent", "parameter_index": 0, "comparison": "ordinary", "definition_safe": True,
+                "binders": [{**binder("x", "Box"), "type_shape": shape},
+                            {**binder("alt", "Box"), "type_shape": shape}]}
+        cases = generate_cases(goal, 20)
+        samples = str(cases)
+        self.assertIn("Box.empty", samples)
+        self.assertIn("Box.value", samples)
+        self.assertNotIn("Box.dependent", samples)
+        invalid = {**shape, "constructors": [{"name": "Box.value; bad", "usable": True, "fields": []}]}
+        goal["binders"][0]["type_shape"] = invalid
+        with self.assertRaises(Unsupported):
+            generate_cases(goal, 5)
+
     def test_timeout_and_missing_marker_never_create_a_result(self):
         goal = {"kind": "independent", "declaration": "Example.f", "parameter_index": 0,
                 "comparison": "ordinary", "universe_parameters": [], "is_predicate": False,
@@ -204,8 +223,16 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
         self.assertTrue(all(r["status"] == "falsified" and r["result_source"] == "concrete_testing" for r in nested))
         _, _, stable = self.run_tool("indexedTrafficStable", ["error", "error"], "enum-stable")
         self.assertTrue(all(r["status"] == "error" and r["testing"]["status"] == "no_counterexample" for r in stable))
-        _, _, payload = self.run_tool("indexedPayload", ["error", "error"], "payload")
-        self.assertTrue(all(r["status"] == "error" and r["testing"]["status"] == "unsupported" for r in payload))
+        for name in ("indexedPayload", "indexedPacket"):
+            _, _, results = self.run_tool(name, ["error", "error"], name)
+            for result in results:
+                self.assertEqual((result["backend_status"], result["status"], result["result_source"]),
+                                 ("error", "falsified", "concrete_testing"))
+                witness = result["testing"]["witness"]
+                self.assertNotEqual(witness["outputs"]["left"], witness["outputs"]["right"])
+        for name in ("indexedTree", "indexedDependentPacket"):
+            _, _, results = self.run_tool(name, ["error", "error"], name)
+            self.assertTrue(all(r["status"] == "error" and r["testing"]["status"] == "unsupported" for r in results))
 
     def test_unsafe_definition_is_not_executed(self):
         _, out, results = self.run_tool("unsafeId", ["valid", "unknown"])
@@ -263,7 +290,10 @@ class ConcreteFallbackIntegrationTest(unittest.TestCase):
         cases = (("indexedTraffic", "falsified", "counterexample_found", 0),
                  ("indexedTrafficList", "falsified", "counterexample_found", 0),
                  ("indexedTrafficStable", "error", "no_counterexample", 2),
-                 ("indexedPayload", "error", "unsupported", 2))
+                 ("indexedPayload", "falsified", "counterexample_found", 0),
+                 ("indexedPacket", "falsified", "counterexample_found", 0),
+                 ("indexedTree", "error", "unsupported", 2),
+                 ("indexedDependentPacket", "error", "unsupported", 2))
         for name, expected_status, expected_testing, expected_exit in cases:
             with self.subTest(name=name):
                 out = self.temp / name

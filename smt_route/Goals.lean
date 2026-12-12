@@ -64,7 +64,18 @@ private partial def shape (e : Expr) (depth : Nat := 0) : MetaM Json := do
       return Json.mkObj [("kind", toJson "unknown")]
 
 
-private def emit (name : Name) (kind : String) (index : Option Nat) (dependencies : Array String) (binders : Array Expr) (goal : Expr) (levels : List Name) (semantics : String := "ordinary") (solverGoal : Option Expr := none) (isPredicate : Bool := false) (isSafe : Bool := false) (nonce : Option String := none) : MetaM Unit := do
+-- Definitional equality is used only as a bounded, state-isolated sufficient
+-- condition. Failure or resource exhaustion leaves the original goal intact.
+def boundedDefEq (a b : Expr) (budget : Nat := 100000) : MetaM Bool := do
+  if budget == 0 || a.hasMVar || b.hasMVar then return false
+  tryCatchRuntimeEx
+    (withoutModifyingState do
+      withCurrHeartbeats do
+        withTheReader Core.Context (fun ctx => {ctx with maxHeartbeats := budget}) do
+          withTransparency .default <| isDefEq a b)
+    (fun _ => pure false)
+
+private def emit (name : Name) (kind : String) (index : Option Nat) (dependencies : Array String) (binders : Array Expr) (goal : Expr) (levels : List Name) (semantics : String := "ordinary") (solverGoal : Option Expr := none) (isPredicate : Bool := false) (isSafe : Bool := false) (nonce : Option String := none) (preprocessingKind : Option String := none) : MetaM Unit := do
   discard <| inferType goal
   let rendered ← withOptions (fun o => o.setBool `pp.fullNames true) do
     return (← ppExpr goal).pretty
@@ -82,7 +93,7 @@ private def emit (name : Name) (kind : String) (index : Option Nat) (dependencie
         discard <| inferType e
         pure (← ppExpr e).pretty
     | none => pure rendered
-  let preprocessing := if solverGoal.isSome then some "unused_in_elaborated_body" else none
+  let preprocessing := if solverGoal.isSome then some (preprocessingKind.getD "unused_in_elaborated_body") else none
   let env ← getEnv
   let definingModule := (env.getModuleIdxFor? name).bind fun i => env.allImportedModuleNames[i.toNat]?
   let msg := Json.mkObj [
@@ -143,8 +154,16 @@ def generateGoals (name : Name) (nonce : Option String := none) (requested : Opt
         withLocalDeclD `sa_alternative decl.type fun alternative => do
           let other := mkAppN target (args.set! i alternative)
           let comparison ← if isPredicate then mkAppM ``Iff #[application, other] else mkEq application other
-          let optimized := if unusedArgs[i]?.getD false then some (mkConst ``True) else none
-          emit name "independent" (some i) dependencies (args.push alternative) (← mkForallFVars (args.push alternative) comparison) info.levelParams "ordinary" optimized isPredicate isSafe nonce
+          let unused := unusedArgs[i]?.getD false
+          let mut noMVars := !info.type.hasMVar && (info.value?.map (fun value => !value.hasMVar)).getD false
+          for arg in args do
+            let argDecl ← arg.fvarId!.getDecl
+            noMVars := noMVars && !argDecl.type.hasMVar
+          noMVars := noMVars && !decl.type.hasMVar && !application.hasMVar && !other.hasMVar
+          let defEq ← if !unused && isSafe && noMVars then boundedDefEq application other else pure false
+          let optimized := if unused || defEq then some (mkConst ``True) else none
+          let rule := if defEq then some "definitionally_equal_applications" else none
+          emit name "independent" (some i) dependencies (args.push alternative) (← mkForallFVars (args.push alternative) comparison) info.levelParams "ordinary" optimized isPredicate isSafe nonce rule
       else
         forallTelescope info.type fun others _ => do
           let other := mkAppN target others

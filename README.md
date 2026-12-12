@@ -152,7 +152,7 @@ python -m smt_route.batch `
 
 后端结果 `unknown` / `error` 时，默认运行有界具体测试寻找反例；如果找到，顶层状态为 `falsified`，并标记 `result_source: "concrete_testing"`，原后端状态保存在 `backend_status` / `backend_reason`。未找到反例或测试失败时保留原状态；后端 `valid` / `falsified` 则直接采用并标记 `result_source: "backend"`。目前具体输入生成覆盖基础数值、布尔值、部分函数模板，有限嵌套的列表、可选值、二元积、可归约类型别名，以及部分无字段枚举、带普通字段的非递归类型和有限深度的直接自递归类型，不支持任意类型。详细范围、生成器、输出和限制见 [后端失败测试回退](docs/后端失败测试回退.md)。这是具体输入测试，不是完整 EGT，也不证明没有找到反例的性质。
 
-独立性目标生成时，工具检查定义经过 Lean elaboration 后的实际函数体：如果待分析参数未出现在函数体中，且后续参数类型及返回类型不依赖该参数，可将该目标简化为 `True`。`goals.json` 保留原始 `goal`、候选 `solver_goal`，并以 `preprocessing: "unused_in_elaborated_body"` 标记该规则；`results.json` 的 `submitted_goal` 和 `preprocessing_applied` 记录实际送入后端的内容。附加 `--no-preprocess` 可将原始目标提交后端做对照。简化为 `True` 时 Lean-blaster 可以在优化阶段得出结果，Z3 不一定被调用；这不是归纳证明，也不是 Lean 证明证书。检查只使用真实内核表达式，不凭源码中递归传参的形式猜测参数是否无影响；不符合条件时保留原始目标。
+普通独立性目标生成时，工具有两条保守预处理规则：如果待分析参数未出现在 Lean elaboration 后的函数体中，可标记 `unused_in_elaborated_body`；否则，若固定其他参数时两次函数应用经 Lean 定义相等检查得到相同结果，可标记 `definitionally_equal_applications`。两条规则都要求待分析参数不影响后续参数类型和返回类型。后一检查拒绝包含元变量的表达式和相关类型，在隔离的 Meta 状态中运行，最多使用 100000 个 Lean 内部 heartbeat；该检查自身资源耗尽或发生其他非中断异常时保留原始目标，中断继续向外传播；整个提取进程若超时仍会停止分析。它不对依赖类型的异构比较使用。`goals.json` 保留原始 `goal` 和候选 `solver_goal`；`results.json` 中的 `submitted_goal`、`preprocessing_applied` 记录实际提交内容。`--no-preprocess` 将原目标提交后端。简化为 `True` 的结果可能由 Lean-blaster 优化阶段直接判定，Z3 不一定被调用；定义相等检查不输出 Lean 证明证书，也不是归纳证明或 SMT 对原目标的直接求解。
 
 主要限制：目标必须是 `def`/`abbrev`；不支持转义的复杂 Lean 标识符。Lean 目标生成不等同于 SMT 翻译成功，特别是泛型、高阶函数和依赖类型的后端支持尚未保证。尚未提供完整的输入语言支持检查、递归检测、路径解释、跨版本适配或大规模性能保证。
 

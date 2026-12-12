@@ -114,7 +114,7 @@ def parse_extracted_goals(output: str, nonce: str, declaration: str) -> list[dic
                 or type(item["definition_safe"]) is not bool
                 or not isinstance(item["goal"], str) or not item["goal"]
                 or not isinstance(item["solver_goal"], str) or not item["solver_goal"]
-                or item["preprocessing"] not in (None, "unused_in_elaborated_body")
+                or item["preprocessing"] not in (None, "unused_in_elaborated_body", "definitionally_equal_applications")
                 or not isinstance(item["universe_parameters"], list)
                 or not all(isinstance(x, str) for x in item["universe_parameters"])
                 or not isinstance(item["unfold_dependencies"], list)
@@ -148,7 +148,7 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=30)
     parser.add_argument("--blaster-path", type=Path, help="directory containing compiled Blaster.olean")
     parser.add_argument("--z3", type=Path, help="path to z3 executable used by Lean-blaster")
-    parser.add_argument("--no-preprocess", action="store_true", help="submit original goals without unused-parameter preprocessing")
+    parser.add_argument("--no-preprocess", action="store_true", help="submit original goals without independence preprocessing")
     parser.add_argument("--no-test-fallback", action="store_true", help="disable bounded concrete testing after backend failure")
     parser.add_argument("--test-budget", type=int, default=32, help="maximum concrete test cases per failed goal")
     parser.add_argument("--test-timeout", type=int, default=30, help="seconds allowed for each concrete test run")
@@ -322,7 +322,7 @@ def main() -> int:
             result["submitted_goal"] = solver_goal
             original = ""
             if preprocessing_applied:
-                original = "-- Original goal before unused-parameter preprocessing:\n" + "".join(
+                original = "-- Original goal before independence preprocessing:\n" + "".join(
                     f"-- {line}\n" for line in goal["goal"].splitlines()) + "\n"
             source.write_text(f"import smt_route.Backend\nimport {args.module}\n\n{universe_declaration(goal)}{original}#sa_blaster \"{nonce}\" {args.timeout} [{solver_goal}]\n", encoding="utf-8")
             try:

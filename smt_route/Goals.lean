@@ -75,6 +75,51 @@ def boundedDefEq (a b : Expr) (budget : Nat := 100000) : MetaM Bool := do
           withTransparency .default <| isDefEq a b)
     (fun _ => pure false)
 
+-- The explicit simp rule is checked by the kernel before any argument is discarded.
+def boundedSimpUnused (body : Expr) (args : Array Expr) (budget : Nat := 100000) : MetaM (Array Bool) := do
+  let failed := args.map fun _ => false
+  if budget == 0 then return failed
+  tryCatchRuntimeEx
+    (withoutModifyingState do
+      withCurrHeartbeats do
+        withTheReader Core.Context (fun ctx => {ctx with maxHeartbeats := budget}) do
+          if body.hasMVar || body.hasLooseBVars || args.any (!·.isFVar) then return failed
+          let ids := args.map Expr.fvarId!
+          if ids.toList.eraseDups.length != ids.size then return failed
+          let validFVars (e : Expr) : Bool := (collectFVars {} e).fvarIds.all ids.contains
+          if !validFVars body then return failed
+          for arg in args do
+            let decl ← arg.fvarId!.getDecl
+            if decl.type.hasMVar || decl.type.hasLooseBVars || !validFVars decl.type then return failed
+          let mut thms : SimpTheorems := {}
+          thms ← thms.addConst ``Nat.sub_self
+          let ctx ← Simp.mkContext (simpTheorems := #[thms])
+          let (result, _) ← Meta.simp body ctx
+          let some proof := result.proof? | return failed
+          if result.expr.hasMVar || result.expr.hasLooseBVars || !validFVars result.expr || proof.hasMVar || proof.hasLooseBVars || !validFVars proof then return failed
+          let expected ← mkEq body result.expr
+          let proofTerm ← withLocalDeclD `checked expected fun h => do
+            let identity ← mkLambdaFVars #[h] h
+            pure (mkApp identity proof)
+          if proofTerm.hasMVar || proofTerm.hasLooseBVars then return failed
+          match Lean.Kernel.check (← getEnv) (← getLCtx) proofTerm with
+          | .error _ => return failed
+          | .ok _ =>
+              let resultType ← inferType result.expr
+              if resultType.hasMVar || resultType.hasLooseBVars || !validFVars resultType then return failed
+              let mut unused : Array Bool := #[]
+              for arg in args do
+                let id := arg.fvarId!
+                let mut independent := !result.expr.containsFVar id && !resultType.containsFVar id
+                for other in args do
+                  if other.fvarId! != id then
+                    let otherDecl ← other.fvarId!.getDecl
+                    if otherDecl.type.containsFVar id then independent := false
+                unused := unused.push independent
+              return unused)
+    (fun _ => pure failed)
+
+
 private def emit (name : Name) (kind : String) (index : Option Nat) (dependencies : Array String) (binders : Array Expr) (goal : Expr) (levels : List Name) (semantics : String := "ordinary") (solverGoal : Option Expr := none) (isPredicate : Bool := false) (isSafe : Bool := false) (nonce : Option String := none) (preprocessingKind : Option String := none) : MetaM Unit := do
   discard <| inferType goal
   let rendered ← withOptions (fun o => o.setBool `pp.fullNames true) do
@@ -144,6 +189,7 @@ def generateGoals (name : Name) (nonce : Option String := none) (requested : Opt
         let comparison ← if sameType then mkEq application other else mkAppM ``HEq #[application, other]
         let binders := args ++ others
         emit name "constant" none dependencies binders (← mkForallFVars binders comparison) info.levelParams (if sameType then "ordinary" else "heterogeneous") none false isSafe nonce
+    let simpCache ← IO.mkRef (none : Option (Array Bool))
     for i in [:args.size] do
       let decl ← args[i]!.fvarId!.getDecl
       let mut dependent := resultType.containsFVar args[i]!.fvarId!
@@ -161,8 +207,34 @@ def generateGoals (name : Name) (nonce : Option String := none) (requested : Opt
             noMVars := noMVars && !argDecl.type.hasMVar
           noMVars := noMVars && !decl.type.hasMVar && !application.hasMVar && !other.hasMVar
           let defEq ← if !unused && isSafe && noMVars then boundedDefEq application other else pure false
-          let optimized := if unused || defEq then some (mkConst ``True) else none
-          let rule := if defEq then some "definitionally_equal_applications" else none
+          let simp ← if !unused && !defEq && isSafe && noMVars then do
+            let flags ← match (← simpCache.get) with
+              | some flags => pure flags
+              | none => do
+                  let flags ← match info.value? with
+                    | some value => lambdaTelescope value fun valueArgs body => do
+                        if valueArgs.size != args.size then pure (args.map fun _ => false)
+                        else
+                          -- Compare corresponding binders after substituting the
+                          -- previously opened declaration parameters. Index-based
+                          -- transfer is safe only when these telescopes align.
+                          let mut aligned := true
+                          for j in [:args.size] do
+                            let valueDecl ← valueArgs[j]!.fvarId!.getDecl
+                            let typeDecl ← args[j]!.fvarId!.getDecl
+                            let mappedType := valueDecl.type.replaceFVars valueArgs args
+                            if valueDecl.binderInfo != typeDecl.binderInfo ||
+                                !(← boundedDefEq mappedType typeDecl.type) then
+                              aligned := false
+                          if aligned then boundedSimpUnused body valueArgs
+                          else pure (args.map fun _ => false)
+                    | none => pure (args.map fun _ => false)
+                  simpCache.set (some flags)
+                  pure flags
+            pure (flags[i]?.getD false)
+          else pure false
+          let optimized := if unused || defEq || simp then some (mkConst ``True) else none
+          let rule := if defEq then some "definitionally_equal_applications" else if simp then some "simp_nat_sub_self_unused" else none
           emit name "independent" (some i) dependencies (args.push alternative) (← mkForallFVars (args.push alternative) comparison) info.levelParams "ordinary" optimized isPredicate isSafe nonce rule
       else
         forallTelescope info.type fun others _ => do

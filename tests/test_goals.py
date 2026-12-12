@@ -282,12 +282,13 @@ class GoalGenerationTest(unittest.TestCase):
                         "--lean", LEAN, "--project", str(temp), "--lean-path", str(temp),
                         "--module", "RecursiveCases", "--decl", "RecursiveCases." + name, "--out", str(out),
                         "--blaster-path", os.environ["SA_BLASTER"], "--z3", os.environ["SA_Z3"],
-                        "--timeout", "10", "--no-test-fallback"], cwd=ROOT, capture_output=True,
+                        "--timeout", "10", "--no-test-fallback", "--no-preprocess"], cwd=ROOT, capture_output=True,
                         text=True, encoding="utf-8", timeout=180)
                     self.assertIn(proc.returncode, (0, 2), proc.stdout + proc.stderr)
                     results = json.loads((out / "results.json").read_text(encoding="utf-8"))
                     goal = next(r for r in results if r["kind"] == "independent" and r["parameter_index"] == 1)
-                    self.assertIsNone(goal["preprocessing"])
+                    if name == "usedAtBase":
+                        self.assertIsNone(goal["preprocessing"])
                     self.assertFalse(goal["preprocessing_applied"])
                     self.assertEqual(goal["submitted_goal"], goal["goal"])
                     if name == "usedAtBase":

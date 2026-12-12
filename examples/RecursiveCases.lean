@@ -32,6 +32,21 @@ def cancelStep (n value : Nat) : Nat :=
   | 0 => 0
   | k + 1 => cancelStep k value + (value - value) + 1
 
+-- Cancellation of one occurrence must not hide a remaining use at the base.
+def cancelButUsed (n value : Nat) : Nat :=
+  match n with
+  | 0 => (value - value) + value
+  | k + 1 => cancelButUsed k value + 1
+
+-- Subtracting different variables is not a self-subtraction rewrite.
+def distinctSub (n left right : Nat) : Nat :=
+  match n with
+  | 0 => left - right
+  | k + 1 => distinctSub k left right + 1
+
+-- A non-recursive self-subtraction should also be checked.
+def nonrecCancel (value : Nat) : Nat := value - value
+
 -- The ignored parameter is passed through unchanged, including at the base.
 def unused (n ignored : Nat) : Nat :=
   match n with

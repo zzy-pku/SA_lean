@@ -114,7 +114,7 @@ def parse_extracted_goals(output: str, nonce: str, declaration: str) -> list[dic
                 or type(item["definition_safe"]) is not bool
                 or not isinstance(item["goal"], str) or not item["goal"]
                 or not isinstance(item["solver_goal"], str) or not item["solver_goal"]
-                or item["preprocessing"] not in (None, "unused_in_elaborated_body", "definitionally_equal_applications")
+                or item["preprocessing"] not in (None, "unused_in_elaborated_body", "definitionally_equal_applications", "simp_nat_sub_self_unused")
                 or not isinstance(item["universe_parameters"], list)
                 or not all(isinstance(x, str) for x in item["universe_parameters"])
                 or not isinstance(item["unfold_dependencies"], list)

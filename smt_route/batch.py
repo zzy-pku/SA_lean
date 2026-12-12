@@ -53,12 +53,15 @@ def goal_key(item: dict) -> tuple[str, int | None]:
     return kind, index
 
 
-def summarize(target: dict, goals, results) -> list[dict]:
+def summarize(target: dict, goals, results, canonical_declaration: str | None = None) -> list[dict]:
     if not isinstance(goals, list) or not goals or not isinstance(results, list):
         raise ValueError("goals and results must be nonempty lists")
+    canonical = canonical_declaration if canonical_declaration is not None else target["declaration"]
+    if not isinstance(canonical, str) or not canonical:
+        raise ValueError("invalid canonical declaration")
     expected = {}
     for goal in goals:
-        if not isinstance(goal, dict) or goal.get("declaration") != target["declaration"]:
+        if not isinstance(goal, dict) or goal.get("declaration") != canonical:
             raise ValueError("goal declaration mismatch")
         key = goal_key(goal)
         if key in expected:
@@ -66,7 +69,7 @@ def summarize(target: dict, goals, results) -> list[dict]:
         expected[key] = goal
     found = {}
     for result in results:
-        if not isinstance(result, dict) or result.get("declaration") != target["declaration"]:
+        if not isinstance(result, dict) or result.get("declaration") != canonical:
             raise ValueError("result declaration mismatch")
         key = goal_key(result)
         if key in found or key not in expected:
@@ -167,7 +170,15 @@ def main() -> int:
                 raise ValueError(f"analysis process failed (exit {proc.returncode})")
             goals = json.loads((case_dir / "goals.json").read_text(encoding="utf-8"))
             results = json.loads((case_dir / "results.json").read_text(encoding="utf-8"))
-            record["goals"] = summarize(target, goals, results)
+            manifest = json.loads((case_dir / "manifest.json").read_text(encoding="utf-8"))
+            if (not isinstance(manifest, dict) or manifest.get("module") != target["module"]
+                    or manifest.get("declaration") != target["declaration"]):
+                raise ValueError("analysis manifest does not match the requested target")
+            canonical = manifest.get("canonical_declaration")
+            if not isinstance(canonical, str) or not canonical:
+                raise ValueError("analysis manifest is missing the canonical declaration")
+            record["canonical_declaration"] = canonical
+            record["goals"] = summarize(target, goals, results, canonical)
             record["status"] = "complete" if all(x["status"] in {"valid", "falsified"} for x in record["goals"]) else "unresolved"
         except (OSError, ValueError, TypeError, IndexError, KeyError) as exc:
             record.update(status="failed", error=str(exc))

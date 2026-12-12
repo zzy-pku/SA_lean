@@ -20,6 +20,18 @@ def changedBeforeBase (n value : Nat) : Nat :=
   | 0 => value
   | k + 1 => changedBeforeBase k (value + 1)
 
+-- The parameter occurs in the base expression but cancels arithmetically.
+def cancelBase (n value : Nat) : Nat :=
+  match n with
+  | 0 => value - value
+  | k + 1 => cancelBase k value + 1
+
+-- The parameter cancels at every recursive step.
+def cancelStep (n value : Nat) : Nat :=
+  match n with
+  | 0 => 0
+  | k + 1 => cancelStep k value + (value - value) + 1
+
 -- The ignored parameter is passed through unchanged, including at the base.
 def unused (n ignored : Nat) : Nat :=
   match n with

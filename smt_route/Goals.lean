@@ -64,7 +64,7 @@ private partial def shape (e : Expr) (depth : Nat := 0) : MetaM Json := do
       return Json.mkObj [("kind", toJson "unknown")]
 
 
-private def emit (name : Name) (kind : String) (index : Option Nat) (dependencies : Array String) (binders : Array Expr) (goal : Expr) (levels : List Name) (semantics : String := "ordinary") (solverGoal : Option Expr := none) (isPredicate : Bool := false) (isSafe : Bool := false) : MetaM Unit := do
+private def emit (name : Name) (kind : String) (index : Option Nat) (dependencies : Array String) (binders : Array Expr) (goal : Expr) (levels : List Name) (semantics : String := "ordinary") (solverGoal : Option Expr := none) (isPredicate : Bool := false) (isSafe : Bool := false) (nonce : Option String := none) : MetaM Unit := do
   discard <| inferType goal
   let rendered ← withOptions (fun o => o.setBool `pp.fullNames true) do
     return (← ppExpr goal).pretty
@@ -92,9 +92,12 @@ private def emit (name : Name) (kind : String) (index : Option Nat) (dependencie
     ("universe_parameters", toJson (levels.map Name.toString)), ("comparison", toJson semantics),
     ("solver_goal", toJson solverRendered), ("preprocessing", toJson preprocessing),
     ("is_predicate", toJson isPredicate), ("definition_safe", toJson isSafe)]
-  (liftM (IO.println s!"SA_GOAL:{msg.compress}") : MetaM Unit)
+  let marker := match nonce with
+    | some n => s!"SA_GOAL_{n}:"
+    | none => "SA_GOAL:"
+  (liftM (IO.println s!"{marker}{msg.compress}") : MetaM Unit)
 
-def generateGoals (name : Name) : MetaM Unit := do
+def generateGoals (name : Name) (nonce : Option String := none) (requested : Option Name := none) : MetaM Unit := do
   let info ← getConstInfo name
   let isSafe ← match info with
   | .defnInfo val => pure (val.safety == .safe)
@@ -119,9 +122,9 @@ def generateGoals (name : Name) : MetaM Unit := do
     let isPredicate ← isDefEq resultType (mkSort levelZero)
     let application := mkAppN target args
     if isPredicate then
-      emit name "always_true" none dependencies args (← mkForallFVars args application) info.levelParams "ordinary" none true isSafe
+      emit name "always_true" none dependencies args (← mkForallFVars args application) info.levelParams "ordinary" none true isSafe nonce
       let neg ← mkAppM ``Not #[application]
-      emit name "always_false" none dependencies args (← mkForallFVars args neg) info.levelParams "ordinary" none true isSafe
+      emit name "always_false" none dependencies args (← mkForallFVars args neg) info.levelParams "ordinary" none true isSafe nonce
     else
       forallTelescope info.type fun others _ => do
         let other := mkAppN target others
@@ -129,7 +132,7 @@ def generateGoals (name : Name) : MetaM Unit := do
         let sameType ← isDefEq resultType otherType
         let comparison ← if sameType then mkEq application other else mkAppM ``HEq #[application, other]
         let binders := args ++ others
-        emit name "constant" none dependencies binders (← mkForallFVars binders comparison) info.levelParams (if sameType then "ordinary" else "heterogeneous") none false isSafe
+        emit name "constant" none dependencies binders (← mkForallFVars binders comparison) info.levelParams (if sameType then "ordinary" else "heterogeneous") none false isSafe nonce
     for i in [:args.size] do
       let decl ← args[i]!.fvarId!.getDecl
       let mut dependent := resultType.containsFVar args[i]!.fvarId!
@@ -141,7 +144,7 @@ def generateGoals (name : Name) : MetaM Unit := do
           let other := mkAppN target (args.set! i alternative)
           let comparison ← if isPredicate then mkAppM ``Iff #[application, other] else mkEq application other
           let optimized := if unusedArgs[i]?.getD false then some (mkConst ``True) else none
-          emit name "independent" (some i) dependencies (args.push alternative) (← mkForallFVars (args.push alternative) comparison) info.levelParams "ordinary" optimized isPredicate isSafe
+          emit name "independent" (some i) dependencies (args.push alternative) (← mkForallFVars (args.push alternative) comparison) info.levelParams "ordinary" optimized isPredicate isSafe nonce
       else
         forallTelescope info.type fun others _ => do
           let other := mkAppN target others
@@ -151,7 +154,14 @@ def generateGoals (name : Name) : MetaM Unit := do
               let constraint ← mkAppM ``HEq #[args[j]!, others[j]!]
               comparison ← mkArrow constraint comparison
           let binders := args ++ others
-          emit name "independent" (some i) dependencies binders (← mkForallFVars binders comparison) info.levelParams "heterogeneous_fiberwise" none isPredicate isSafe
+          emit name "independent" (some i) dependencies binders (← mkForallFVars binders comparison) info.levelParams "heterogeneous_fiberwise" none isPredicate isSafe nonce
+    if let some n := nonce then
+      let ending := Json.mkObj [("declaration", toJson name.toString),
+                                ("requested_declaration", toJson (requested.getD name).toString),
+                                ("parameter_count", toJson args.size),
+                                ("is_predicate", toJson isPredicate),
+                                ("goal_count", toJson (args.size + (if isPredicate then 2 else 1)))]
+      (liftM (IO.println s!"SA_GOAL_END_{n}:{ending.compress}") : MetaM Unit)
 
 syntax (name := semanticGoals) "#semantic_goals " ident : command
 
@@ -159,5 +169,13 @@ syntax (name := semanticGoals) "#semantic_goals " ident : command
 def elabSemanticGoals : CommandElab := fun stx => do
   let name ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo stx[1]
   liftTermElabM <| generateGoals name
+
+syntax (name := semanticGoalsV2) "#semantic_goals_v2 " str ident : command
+
+@[command_elab semanticGoalsV2]
+def elabSemanticGoalsV2 : CommandElab := fun stx => do
+  let some nonce := stx[1].isStrLit? | throwUnsupportedSyntax
+  let name ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo stx[2]
+  liftTermElabM <| generateGoals name (some nonce) (some stx[2].getId)
 
 end SemanticAnalysis

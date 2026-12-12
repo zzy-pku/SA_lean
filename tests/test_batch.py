@@ -47,6 +47,27 @@ class BatchValidationTest(unittest.TestCase):
 
 @unittest.skipUnless(LEAN, "set SA_LEAN")
 class BatchUnresolvedTest(unittest.TestCase):
+    def test_export_aliases_preserve_requested_names_in_batch(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
+            temp = Path(tmp)
+            source = temp / "AliasProbe.lean"
+            source.write_text("import Lean\nnamespace AliasNS\ndef f (x : Nat) : Nat := x\nend AliasNS\nexport AliasNS (f)\n", encoding="utf-8")
+            built = subprocess.run([LEAN, "-o", str(temp / "AliasProbe.olean"), str(source)], cwd=temp,
+                                   capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+            targets = temp / "targets.json"
+            entries = [{"module": "AliasProbe", "declaration": name} for name in ("f", "AliasNS.f")]
+            targets.write_text(json.dumps({"schema_version": 1, "targets": entries}), encoding="utf-8")
+            out = temp / "out"
+            proc = subprocess.run([sys.executable, "-m", "smt_route.batch", "--lean", LEAN,
+                "--project", str(temp), "--lean-path", str(temp), "--targets", str(targets),
+                "--out", str(out)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=120)
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            report = json.loads((out / "batch.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["case_counts"], {"complete": 0, "unresolved": 2, "failed": 0})
+            self.assertEqual([r["declaration"] for r in report["targets"]], ["f", "AliasNS.f"])
+            self.assertTrue(all(r["canonical_declaration"] == "AliasNS.f" for r in report["targets"]))
+
     def test_missing_backend_is_reported_unresolved(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
             temp = Path(tmp)

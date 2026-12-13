@@ -2,13 +2,17 @@
 
 面向 Lean 4 函数的语义依赖与退化分析原型。工具生成逐参数独立性目标；谓词生成恒真和恒假目标，一般函数生成常值性目标，并可通过 Lean-blaster 调用 SMT 求解器。
 
-> 当前为研究原型。运行结果来自后端，本工具不生成 Lean 证明证书或复核反例；独立的符号执行状态和调用路径解释尚未实现。
+> 当前为研究原型。结论来自后端判断或有界具体执行找到的反例。工具不输出 Lean 证明证书，也不复核后端模型。独立的符号执行和调用路径解释尚未实现。
+
+先看 [当前支持范围与实测结果](docs/当前支持范围与实测结果.md)，了解每种分析能回答什么、如何解读反例，以及哪些目标仍未解决。安装和运行步骤见下文。
 
 ## 功能
 
 - 从指定的已编译 Lean 定义生成分析目标。
+- 可以单独重编译目标模块，或通过 Lake 构建目标及依赖。支持发现单个模块中的候选定义，审阅后批量分析。
 - 参数和返回值不限制为基础类型：支持生成多态、隐式参数、高阶参数和依赖类型的 Lean 目标；目标能否被后端翻译和求解另行报告。
 - 调用 Lean-blaster 和 Z3，记录工具输出和可复现的 SMT-LIB 查询（如果工具输出查询）。
+- 对普通独立性目标尝试识别未使用参数、定义相等的函数应用及可由 `Nat.sub_self` 消去的参数，保留原目标与实际提交目标。
 - 报告后端的 `valid`、`falsified`、`unknown` 和错误；保留完整查询及日志。
 - 后端返回 `unknown` / `error` 时，尝试有界具体测试寻找反例；后端有结论时直接采用，不运行测试回退。
 - 以人工标注的答案为测试基准，统计符合、不符合和未解决的目标。
@@ -34,10 +38,16 @@ examples/
   FunctionCases.lean        普通函数、泛型和依赖类型示例
   StructureCases.lean       分支、绑定、匹配、调用及递归示例
   RecursiveCases.lean       递归参数依赖与反例
+  DefeqCases.lean           定义相等及不透明调用对照
   FallbackCases.lean        测试回退及高阶参数示例
+  batch_targets.json        批量分析输入示例
   z3_gate_probe.py          手写 Z3 查询对照，不代表自动翻译
 tests/
   test_goals.py       目标生成、标注比较及可选后端集成测试
+  test_extraction.py  目标提取协议与别名解析
+  test_backend.py     结构化后端结果校验
+  test_defeq.py       定义相等预处理及负对照
+  test_simp_preprocess.py  自减简化及负对照
   test_fallback.py    输入生成、回退执行及后端状态分离测试
   test_lake.py        Lake 环境、依赖构建与真实后端集成测试
   test_batch.py       批量输出一致性与端到端测试
@@ -150,7 +160,9 @@ python -m smt_route.batch `
 
 后端适配器直接读取 Lean-blaster 返回的结果，并输出带随机标识的结构化状态；不从路径、错误文字或 SMT 公式中的 `Valid` / `Falsified` 字符串推断结论。状态、进程退出码和 Lean 错误诊断不一致时按 `error` 处理。适配器构建失败也保留为后端错误，并可继续尝试具体测试回退；该适配器依赖前述固定 Lean-blaster 接口，升级时需重新验证。
 
-后端结果 `unknown` / `error` 时，默认运行有界具体测试寻找反例；如果找到，顶层状态为 `falsified`，并标记 `result_source: "concrete_testing"`，原后端状态保存在 `backend_status` / `backend_reason`。未找到反例或测试失败时保留原状态；后端 `valid` / `falsified` 则直接采用并标记 `result_source: "backend"`。目前具体输入生成覆盖基础数值、布尔值、部分函数模板，有限嵌套的列表、可选值、二元积、可归约类型别名，以及部分无字段枚举、带普通字段的非递归类型和有限深度的直接自递归类型，不支持任意类型。详细范围、生成器、输出和限制见 [后端失败测试回退](docs/后端失败测试回退.md)。这是具体输入测试，不是完整 EGT，也不证明没有找到反例的性质。
+后端结果 `unknown` / `error` 时，默认运行有界具体测试寻找反例；如果找到，顶层状态为 `falsified`，并标记 `result_source: "concrete_testing"`，原后端状态保存在 `backend_status` / `backend_reason`。未找到反例或测试失败时保留原状态；后端 `valid` / `falsified` 则直接采用并标记 `result_source: "backend"`。
+
+具体输入生成覆盖基础数值、布尔值、部分函数模板，有限嵌套的列表、可选值、二元积、可归约类型别名，以及部分枚举、带普通字段的非递归类型和有限深度的直接自递归类型。也可生成固定上界的 `Fin` 值和部分依赖先前 `Nat` 参数的索引。例如 `FunctionCases.dependent (n : Nat) (x : Fin (n + 1))` 可以固定 `n` 改变 `x` 来寻找反例。对 `n` 的独立性需要 `HEq`，回退仍跳过。详细范围见 [后端失败测试回退](docs/后端失败测试回退.md)。目前没有任意类型生成或完整 EGT 能力，有限测试无反例也不能证明性质成立。
 
 普通独立性目标生成时，工具依次尝试三条保守预处理规则：待分析参数未出现在 Lean elaboration 后的函数体中时，标记 `unused_in_elaborated_body`；否则，若固定其他参数时两次函数应用经 Lean 定义相等检查得到相同结果，标记 `definitionally_equal_applications`；再否则，可对完整的内核函数体运行仅含 `Nat.sub_self` 等式规则的 Lean 简化，并在参数消失及安全检查通过时标记 `simp_nat_sub_self_unused`。这三种情况都要求待分析参数不影响后续参数类型和返回类型，不用于依赖类型的异构比较。
 
@@ -193,7 +205,7 @@ python -m unittest tests.test_goals tests.test_fallback -v
 python -m tests.benchmark --lean $env:SA_LEAN --blaster-path $env:SA_BLASTER --z3 $env:SA_Z3 --out sa-output/benchmark --jobs 2
 ```
 
-`benchmark.json` 将后端结果与人工标注逐目标比较，`match` / `mismatch` 分别表示一致和冲突，`unresolved` 表示未知、错误或未运行。遗漏目标、重复目标或比较约定改变会作为案例错误，不参与评分。退出码 `0` 表示全部一致，`1` 表示存在冲突或案例错误，`2` 表示无冲突但有未解决目标。
+`benchmark.json` 将工具的最终结果与人工标注逐目标比较，保留原后端状态和反例来源。`match` / `mismatch` 分别表示一致和冲突，`unresolved` 表示未知、错误或未运行。遗漏目标、重复目标或比较约定改变会作为案例错误，不参与评分。退出码 `0` 表示全部一致，`1` 表示存在冲突或案例错误，`2` 表示无冲突但有未解决目标。
 
 只运行函数结构案例时可附加 `--module StructureCases`；重复该参数可以选择多个模块。结构案例覆盖相同与不同分支、嵌套条件、`let` 算术抵消、`Option` 模式匹配、嵌套调用、结构递归、尾递归和相互递归。所有结论仅以当前测试定义为范围，不代表相应结构的任意程序都可求解。
 

@@ -4,7 +4,29 @@ open Lean Meta Elab Command
 
 namespace SemanticAnalysis
 
-private partial def shape (e : Expr) (depth : Nat := 0) : MetaM Json := do
+-- Inspect only a bounded successor chain. Binder identity matters even when
+-- shadowing or pretty-printing gives distinct variables the same name.
+private def finShape (bound : Expr) (binders : Array Expr) : MetaM Json := do
+  let unknown := Json.mkObj [("kind", toJson "unknown")]
+  tryCatchRuntimeEx
+    (withoutModifyingState do
+      withCurrHeartbeats do
+        withTheReader Core.Context (fun ctx => {ctx with maxHeartbeats := 20000}) do
+          let mut current := bound
+          for offset in [:9] do
+            let value ← whnf current
+            if let some n := getRawNatValue? value then
+              if n + offset > 2^64 then return unknown
+              return Json.mkObj [("kind", toJson "fin"), ("bound", toJson (n + offset))]
+            if let some i := binders.idxOf? value then
+              return Json.mkObj [("kind", toJson "fin_from_nat"), ("parameter_index", toJson i),
+                                 ("offset", toJson offset)]
+            if !value.isAppOfArity ``Nat.succ 1 then return unknown
+            current := value.appArg!
+          return unknown)
+    (fun _ => pure unknown)
+
+private partial def shape (e : Expr) (depth : Nat := 0) (binders : Array Expr := #[]) : MetaM Json := do
   if depth > 8 then return Json.mkObj [("kind", toJson "depth_limit")]
   let e ← whnf e
   match e with
@@ -19,6 +41,7 @@ private partial def shape (e : Expr) (depth : Nat := 0) : MetaM Json := do
       if f == ``Nat then return Json.mkObj [("kind", toJson "base"), ("name", toJson "Nat")]
       if f == ``Int then return Json.mkObj [("kind", toJson "base"), ("name", toJson "Int")]
       if f == ``Bool then return Json.mkObj [("kind", toJson "base"), ("name", toJson "Bool")]
+      if f == ``Fin && args.size == 1 then return ← finShape args[0]! binders
       if f == ``List && args.size == 1 then return Json.mkObj [("kind", toJson "list"), ("element", ← shape args[0]! (depth+1))]
       if f == ``Option && args.size == 1 then return Json.mkObj [("kind", toJson "option"), ("element", ← shape args[0]! (depth+1))]
       if f == ``Prod && args.size == 2 then return Json.mkObj [("kind", toJson "product"), ("first", ← shape args[0]! (depth+1)), ("second", ← shape args[1]! (depth+1))]
@@ -132,7 +155,7 @@ private def emit (name : Name) (kind : String) (index : Option Nat) (dependencie
       | .implicit => "implicit"
       | .strictImplicit => "strict_implicit"
       | .instImplicit => "instance"
-    pure <| Json.mkObj [("name", toJson decl.userName.toString), ("type", toJson ty.pretty), ("binder_info", toJson bi), ("type_shape", ← shape decl.type)]
+    pure <| Json.mkObj [("name", toJson decl.userName.toString), ("type", toJson ty.pretty), ("binder_info", toJson bi), ("type_shape", ← shape decl.type 0 binders)]
   let solverRendered ← match solverGoal with
     | some e => withOptions (fun o => o.setBool `pp.fullNames true) do
         discard <| inferType e

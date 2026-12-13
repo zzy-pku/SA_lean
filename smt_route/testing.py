@@ -1,6 +1,7 @@
 """Bounded concrete counterexample search; this is not symbolic execution."""
 from __future__ import annotations
 
+from collections import deque
 from functools import lru_cache
 from heapq import heappop, heappush
 from itertools import combinations, islice
@@ -11,8 +12,9 @@ import secrets
 import subprocess
 
 
+NAT_SAMPLES = (0, 1, 2, 3)
 VALUES = {
-    "Nat": ["(0 : Nat)", "(1 : Nat)", "(2 : Nat)", "(3 : Nat)"],
+    "Nat": [f"({n} : Nat)" for n in NAT_SAMPLES],
     "Int": ["(0 : Int)", "(1 : Int)", "(-1 : Int)", "(2 : Int)", "(-2 : Int)"],
     "Bool": ["false", "true"],
     "Nat → Nat": ["(fun _ : Nat => (0 : Nat))", "(fun _ : Nat => (1 : Nat))",
@@ -74,6 +76,11 @@ def _shape_type(shape, depth=0):
     if depth > 3 or not isinstance(shape, dict):
         raise Unsupported("unsupported or deeply nested type shape")
     kind = shape.get("kind")
+    if kind == "fin" and set(shape) == {"kind", "bound"}:
+        bound = shape["bound"]
+        if type(bound) is not int or not 1 <= bound <= 2**64:
+            raise Unsupported("empty or unsupported Fin bound")
+        return ("fin", bound)
     if kind == "base" and set(shape) == {"kind", "name"} and shape["name"] in {"Nat", "Int", "Bool", "Prop"}:
         return ("base", shape["name"])
     if kind == "enum" and set(shape) == {"kind", "name", "constructors"}:
@@ -122,6 +129,8 @@ def _shape_type(shape, depth=0):
 
 
 def _type_text(ty) -> str:
+    if ty[0] == "fin":
+        return f"(Fin {ty[1]})"
     if ty[0] in {"base", "enum", "inductive"}:
         return ty[1]
     if ty[0] in {"list", "option"}:
@@ -131,7 +140,7 @@ def _type_text(ty) -> str:
 
 
 def _type_depth(ty) -> int:
-    if ty[0] in {"base", "enum", "recursive_ref"}:
+    if ty[0] in {"base", "enum", "recursive_ref", "fin"}:
         return 0
     if ty[0] == "inductive":
         return 1 + max((_type_depth(field) for _, fields in ty[2] for field in fields), default=-1)
@@ -145,6 +154,10 @@ def _type_values(ty, depth: int = 0) -> list[str]:
         raise Unsupported("function nesting depth exceeds generator limit")
     if ty[0] == "base":
         return ["True", "False"] if ty[1] == "Prop" else VALUES[ty[1]]
+    if ty[0] == "fin":
+        bound = ty[1]
+        samples = sorted({i for i in (0, 1, 2, bound - 1) if i < bound})
+        return [f"(⟨{i}, by decide⟩ : Fin {bound})" for i in samples]
     if ty[0] == "enum":
         return [f"({constructor} : {ty[1]})" for constructor in ty[2]]
     if ty[0] == "inductive":
@@ -198,10 +211,10 @@ def _type_values(ty, depth: int = 0) -> list[str]:
     values = [f"(fun _ : {arg_text} => {value})" for value in result_values[:2]]
     if arg == result:
         values.append(f"(fun x : {arg_text} => x)")
-    if arg[0] == "base" and arg[1] in {"Nat", "Int", "Bool"} and len(result_values) >= 2:
+    if (arg[0] == "fin" or arg[0] == "base" and arg[1] in {"Nat", "Int", "Bool"}) and len(result_values) >= 2:
         for sample in _type_values(arg, depth + 1)[:2]:
             values.append(f"(fun x : {arg_text} => if x == {sample} then {result_values[1]} else {result_values[0]})")
-    if arg[0] == "arrow" and arg[1][0] == "base" and arg[1][1] != "Prop" and arg[2] == result:
+    if arg[0] == "arrow" and arg[1][0] in {"base", "fin"} and arg[1][1] != "Prop" and arg[2] == result:
         for sample in _type_values(arg[1], depth + 1)[:2]:
             values.append(f"(fun f : {arg_text} => f {sample})")
     return values
@@ -255,6 +268,81 @@ def _balanced_product(domains: list[list], limit: int):
                     heappush(pending, (sum(next_indices), next_indices))
 
 
+def _domain_groups(binders: list[dict], selected: int | None, limit: int):
+    """Fix the Nat indices first, then construct only well-typed Fin inputs."""
+    bounds = {}
+    minima = {}
+    for i, binder in enumerate(binders):
+        shape = binder.get("type_shape")
+        if not isinstance(shape, dict) or shape.get("kind") != "fin_from_nat":
+            continue
+        source, offset = shape.get("parameter_index"), shape.get("offset")
+        if (set(shape) != {"kind", "parameter_index", "offset"} or
+                type(source) is not int or not 0 <= source < i or source == selected or
+                binders[source].get("type_shape") != {"kind": "base", "name": "Nat"} or
+                type(offset) is not int or not 0 <= offset <= 8):
+            raise Unsupported("invalid or varying Fin bound")
+        bounds[i] = (source, offset)
+        # Exclude empty types and require a distinct pair for a varied index.
+        minima[source] = max(minima.get(source, 0), (2 if selected == i else 1) - offset)
+    if not bounds:
+        yield _domains(binders)
+        return
+    choices = [[n for n in NAT_SAMPLES if n >= minimum] for minimum in minima.values()]
+    for assignment in _balanced_product(choices, limit):
+        fixed = dict(zip(minima, assignment))
+        concrete = binders.copy()
+        for i, (source, offset) in bounds.items():
+            concrete[i] = {**binders[i], "type_shape": {"kind": "fin", "bound": fixed[source] + offset}}
+        domains = _domains(concrete)
+        for i, n in fixed.items():
+            domains[i] = [f"({n} : Nat)"]
+        yield domains
+
+
+def _interleave(streams):
+    pending = deque(iter(stream) for stream in streams)
+    while pending:
+        stream = pending.popleft()
+        try:
+            yield next(stream)
+        except StopIteration:
+            continue
+        pending.append(stream)
+
+
+def _independent_pairs(domains, index, budget):
+    # Interleave pairs and contexts while varying only the selected parameter.
+    contexts = [d if j != index else [None] for j, d in enumerate(domains)]
+    pairs = list(combinations(domains[index], 2))
+    if not pairs:
+        return
+    samples = []
+    remaining = iter(_balanced_product(contexts, budget))
+    for diagonal in range(budget):
+        ctx = next(remaining, None)
+        if ctx is not None:
+            samples.append(ctx)
+        if diagonal >= len(samples) + len(pairs) - 1:
+            return
+        for pair_index in range(max(0, diagonal - len(samples) + 1), min(len(pairs), diagonal + 1)):
+            ctx = samples[diagonal - pair_index]
+            left, right = list(ctx), list(ctx)
+            left[index], right[index] = pairs[pair_index]
+            yield {"left": left, "right": right}
+
+
+def _matching_input_types(left: dict, right: dict, shift: int) -> bool:
+    # Lean renames shadowed variables when printing a doubled telescope.
+    # Compare dependent bounds by binder position, never by display name.
+    first, second = left.get("type_shape"), right.get("type_shape")
+    if any(isinstance(s, dict) and s.get("kind") == "fin_from_nat" for s in (first, second)):
+        if not isinstance(first, dict) or type(first.get("parameter_index")) is not int:
+            return False
+        return second == {**first, "parameter_index": first["parameter_index"] + shift}
+    return left["type"] == right["type"]
+
+
 def generate_cases(goal: dict, budget: int) -> list[dict]:
     if budget < 1:
         raise Unsupported("test budget must be positive")
@@ -271,40 +359,25 @@ def generate_cases(goal: dict, budget: int) -> list[dict]:
         index = goal.get("parameter_index")
         if not isinstance(index, int) or index < 0 or index >= len(actual):
             raise Unsupported("invalid parameter index")
-        if binders[-1]["type"] != actual[index]["type"]:
+        if not _matching_input_types(actual[index], binders[-1], 0):
             raise Unsupported("alternative parameter type differs")
-        domains = _domains(actual)
-        # Vary the selected argument only; all other values are exactly shared.
-        contexts = [d if j != index else [None] for j, d in enumerate(domains)]
-        samples = list(_balanced_product(contexts, budget))
-        pairs = list(combinations(domains[index], 2))
-        cases = []
-        # Interleave parameter pairs and contexts so a small budget does not
-        # spend all tests on a single context or a single function pair.
-        for diagonal in range(len(samples) + len(pairs) - 1):
-            for pair_index in range(max(0, diagonal - len(samples) + 1), min(len(pairs), diagonal + 1)):
-                ctx = samples[diagonal - pair_index]
-                first, second = pairs[pair_index]
-                left, right = list(ctx), list(ctx)
-                left[index], right[index] = first, second
-                cases.append({"left": left, "right": right})
-                if len(cases) >= budget:
-                    return cases
-        return cases
+        groups = _domain_groups(actual, index, budget)
+        return list(islice(_interleave(_independent_pairs(ds, index, budget) for ds in groups), budget))
     if kind == "constant":
         if len(binders) % 2:
             raise Unsupported("invalid constant goal binders")
         count = len(binders) // 2
         actual = binders[:count]
-        if [b["type"] for b in actual] != [b["type"] for b in binders[count:]]:
+        if not all(_matching_input_types(a, b, count) for a, b in zip(actual, binders[count:])):
             raise Unsupported("input tuple types differ")
-        domains = _domains(actual)
-        # Bound tuple materialization; candidate pairs are deterministic.
-        tuples = list(_balanced_product(domains, max(2, budget + 1)))
+        groups = _domain_groups(actual, None, budget + 1)
+        rows = _interleave(_balanced_product(ds, budget + 1) for ds in groups)
+        tuples = list(islice(rows, budget + 1))
         return [{"left": list(a), "right": list(b)} for a, b in islice(combinations(tuples, 2), budget)]
     if kind in ("always_true", "always_false"):
-        domains = _domains(binders)
-        return [{"left": list(xs)} for xs in _balanced_product(domains, budget)]
+        groups = _domain_groups(binders, None, budget)
+        rows = _interleave(_balanced_product(ds, budget) for ds in groups)
+        return [{"left": list(xs)} for xs in islice(rows, budget)]
     raise Unsupported(f"unsupported goal kind {kind}")
 
 

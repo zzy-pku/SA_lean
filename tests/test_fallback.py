@@ -24,6 +24,54 @@ def binder(name, ty):
 
 
 class CandidateGenerationTest(unittest.TestCase):
+    def test_fin_boundaries_and_empty_domains(self):
+        def samples(bound):
+            byte = {**binder("i", "Alias"), "type_shape": {"kind": "fin", "bound": bound}}
+            return generate_cases({"kind": "always_true", "definition_safe": True, "binders": [byte]}, 8)
+
+        self.assertEqual(len(samples(1)), 1)
+        self.assertEqual(len(samples(2)), 2)
+        self.assertEqual(len(samples(256)), 4)
+        self.assertEqual(samples(256)[-1]["left"], ["(⟨255, by decide⟩ : Fin 256)"])
+        for invalid in (0, -1, True, "2", 2**64 + 1):
+            with self.subTest(bound=invalid), self.assertRaises(Unsupported):
+                samples(invalid)
+
+    def test_fin_generation_respects_repeated_bounds_and_fixed_context(self):
+        nat = {**binder("size", "Nat"), "type_shape": {"kind": "base", "name": "Nat"}}
+        def slot(source, offset):
+            return {**binder("i", "Fin size"), "type_shape": {
+                "kind": "fin_from_nat", "parameter_index": source, "offset": offset}}
+
+        binders = [nat, slot(0, 0), slot(0, 1)]
+        goal = {"kind": "independent", "parameter_index": 1, "definition_safe": True,
+                "binders": [*binders, binders[1]]}
+        cases = generate_cases(goal, 8)
+        self.assertEqual(len(cases), 8)
+        self.assertEqual(cases[:1], generate_cases(goal, 1))
+        self.assertEqual({c["left"][0] for c in cases}, {"(2 : Nat)", "(3 : Nat)"})
+        for case in cases:
+            left, right = case["left"], case["right"]
+            self.assertEqual(left[::2], right[::2])
+            self.assertNotEqual(left[1], right[1])
+            n = int(left[0][1])
+            for args in (left, right):
+                for value, bound in zip(args[1:], (n, n + 1)):
+                    self.assertIn(f": Fin {bound})", value)
+                    self.assertLess(int(value[2]), bound)
+
+        constant = {"kind": "constant", "definition_safe": True,
+                    "binders": [*binders, nat, slot(3, 0), slot(3, 1)]}
+        pair = generate_cases(constant, 1)[0]
+        self.assertNotEqual(pair["left"][0], pair["right"][0])
+        with self.assertRaises(Unsupported):
+            generate_cases({**constant, "binders": binders * 2}, 8)
+        with self.assertRaises(Unsupported):
+            generate_cases({**goal, "parameter_index": 0, "binders": [*binders, nat]}, 8)
+        for bad in (slot(1, 0), slot(-1, 1), slot(0, -1), slot(0, 9), slot(False, 1)):
+            with self.assertRaises(Unsupported):
+                generate_cases({"kind": "always_false", "definition_safe": True, "binders": [nat, bad]}, 8)
+
     def test_function_pair_changes_only_selected_parameter(self):
         goal = {"kind": "independent", "parameter_index": 0, "comparison": "ordinary", "definition_safe": True,
                 "binders": [binder("f", "Nat → Nat"), binder("n", "Nat"), binder("alt", "Nat → Nat")]}

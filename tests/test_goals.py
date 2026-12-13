@@ -10,6 +10,7 @@ import unittest
 
 from tests.benchmark import compare_case
 from smt_route.analyze import select_solver_goal
+from smt_route.testing import Unsupported, generate_cases
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAN = os.environ.get("SA_LEAN")
@@ -39,6 +40,37 @@ class BenchmarkComparisonTest(unittest.TestCase):
 
 @unittest.skipUnless(LEAN, "set SA_LEAN to run Lean integration tests")
 class GoalGenerationTest(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("SA_BLASTER") and os.environ.get("SA_Z3"),
+                         "set SA_BLASTER and SA_Z3 for Fin fallback")
+    def test_real_fin_fallback_against_labels(self):
+        labels = json.loads((ROOT / "tests" / "expected_results.json").read_text(encoding="utf-8"))["cases"]
+        for name in ("dependent", "lastSlot", "isMarker"):
+            declaration = "FunctionCases." + name
+            case = next(c for c in labels if c["declaration"] == declaration)
+            with self.subTest(name=name), tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
+                out = Path(tmp) / "analysis"
+                proc = subprocess.run([sys.executable, str(ROOT / "smt_route" / "analyze.py"),
+                    "--lean", LEAN, "--project", str(ROOT), "--source-root", str(ROOT / "examples"),
+                    "--module", "FunctionCases", "--decl", declaration, "--out", str(out),
+                    "--blaster-path", os.environ["SA_BLASTER"], "--z3", os.environ["SA_Z3"],
+                    "--timeout", "120", "--test-timeout", "90", "--test-budget", "8"],
+                    cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=480)
+                self.assertEqual(proc.returncode, 0 if name == "isMarker" else 2, proc.stdout + proc.stderr)
+                results = json.loads((out / "results.json").read_text(encoding="utf-8"))
+                for row in compare_case(case, results):
+                    self.assertEqual(row["backend_status"], "error")
+                    self.assertIn("Fin", (out / row["log"]).read_text(encoding="utf-8"))
+                    if row["comparison"] == "heterogeneous_fiberwise":
+                        self.assertEqual((row["grade"], row["testing"]["status"]), ("unresolved", "unsupported"))
+                        continue
+                    self.assertEqual((row["grade"], row["result_source"]), ("match", "concrete_testing"))
+                    witness = row["testing"]["witness"]
+                    self.assertNotEqual(witness["outputs"]["left"], witness["outputs"]["right"])
+                    if row["goal"] == "independent:1":
+                        self.assertEqual(witness["left"][0], witness["right"][0])
+                    if name == "isMarker":
+                        self.assertIn("⟨255,", witness["right"][0]["expression"])
+
     def test_source_root_rebuilds_stale_target_without_overwriting_old_build(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "smt_route") as tmp:
             temp = Path(tmp)
@@ -198,14 +230,15 @@ class GoalGenerationTest(unittest.TestCase):
                 p = subprocess.run([LEAN, "-o", str(target), str(source)], cwd=cwd, env=env,
                                    capture_output=True, text=True, encoding="utf-8")
                 self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-            declarations = ["scalar", "collection", "polymorphic", "withInstance", "higherOrder", "dependent", "dependentResult"]
+            declarations = ["scalar", "collection", "polymorphic", "withInstance", "higherOrder",
+                            "dependent", "dependentResult", "isMarker", "lastSlot"]
             source = temp / "Extract.lean"
             source.write_text("import smt_route.Goals\nimport FunctionCases\n" + "".join(
                 f"#semantic_goals FunctionCases.{name}\n" for name in declarations), encoding="utf-8")
             p = subprocess.run([LEAN, str(source)], cwd=temp, env=env, capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             goals = [json.loads(line[8:]) for line in p.stdout.splitlines() if line.startswith("SA_GOAL:")]
-            self.assertEqual(len(goals), 22)
+            self.assertEqual(len(goals), 27)
             self.assertTrue(any(g["comparison"] == "heterogeneous_fiberwise" for g in goals))
             self.assertTrue(any(g["universe_parameters"] == ["u"] for g in goals))
             self.assertTrue(all(g["kind"] in ("constant", "independent") for g in goals))
@@ -214,10 +247,23 @@ class GoalGenerationTest(unittest.TestCase):
             self.assertEqual(dependent_n["comparison"], "heterogeneous_fiberwise")
             self.assertIsNone(dependent_n["preprocessing"])
             self.assertEqual(dependent_n["solver_goal"], dependent_n["goal"])
+            with self.assertRaises(Unsupported):
+                generate_cases(dependent_n, 8)
+            indexed = {g["declaration"]: g for g in goals if g["kind"] == "constant"}
+            self.assertEqual(indexed["FunctionCases.isMarker"]["binders"][0]["type_shape"],
+                             {"kind": "fin", "bound": 256})
+            for name, offset in (("dependent", 1), ("lastSlot", 0)):
+                constant = indexed[f"FunctionCases.{name}"]
+                for i in (0, 2):
+                    self.assertEqual(constant["binders"][i + 1]["type_shape"],
+                                     {"kind": "fin_from_nat", "parameter_index": i, "offset": offset})
+                self.assertTrue(generate_cases(constant, 8))
             dependent_result = next(g for g in goals if g["declaration"] == "FunctionCases.dependentResult"
                                     and g["kind"] == "independent" and g["parameter_index"] == 0)
             self.assertEqual(dependent_result["comparison"], "heterogeneous_fiberwise")
             self.assertIsNone(dependent_result["preprocessing"])
+            with self.assertRaises(Unsupported):
+                generate_cases(dependent_result, 8)
             check = temp / "Reelaborate.lean"
             check.write_text("import FunctionCases\nuniverse u\n" + "".join(
                 f"#check (show Prop from ({g['goal']}))\n" for g in goals), encoding="utf-8")

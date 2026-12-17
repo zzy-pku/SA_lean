@@ -9,6 +9,7 @@
 ## 功能
 
 - 从指定的已编译 Lean 定义生成分析目标。
+- 从一份 Lean 证明的命名定理出发，追踪参数类型、前提、结论和证明体中的项目依赖，批量分析并按定理汇总。可选分析陈述中带实际参数和既有前提的谓词调用。
 - 可以单独重编译目标模块，或通过 Lake 构建目标及依赖。支持发现单个模块中的候选定义，审阅后批量分析。
 - 参数和返回值不限制为基础类型：支持生成多态、隐式参数、高阶参数和依赖类型的 Lean 目标；目标能否被后端翻译和求解另行报告。
 - 调用 Lean-blaster 和 Z3，记录工具输出和可复现的 SMT-LIB 查询（如果工具输出查询）。
@@ -30,10 +31,15 @@ smt_route/
   batch.py            多声明分析、独立日志及结果汇总
   Discover.lean       从 Lean 环境中读取模块定义
   discover.py         生成待审阅的批量声明列表
+  ProofImports.lean   解析本地源码导入顺序
+  Proofs.lean         从 Lean 声明构建依赖图和谓词调用点定义
+  proofs.py           证明扫描、构建与批量分析入口
+  proof_report.py     按定理汇总依赖路径和证据
   testing.py          后端失败后的有界具体输入生成与执行
 examples/
   DependencyCase.lean       主示例
   DependencyCaseProofs.lean 手写 Lean 对照证明
+  ProofCases.lean           实参抵消、前提约束和空真案例
   ExtraCase.lean            Nat 和 Bool 对照示例
   FunctionCases.lean        普通函数、泛型和依赖类型示例
   StructureCases.lean       分支、绑定、匹配、调用及递归示例
@@ -52,6 +58,7 @@ tests/
   test_lake.py        Lake 环境、依赖构建与真实后端集成测试
   test_batch.py       批量输出一致性与端到端测试
   test_discover.py    模块定义发现与批量接口测试
+  test_proofs.py      证明扫描、依赖图、调用点与报告
   expected_results.json  人工标注的预期结论和理由
   benchmark.py        全部标注案例的端到端运行与比较
 docs/                 设计和实验记录
@@ -110,6 +117,16 @@ python -m smt_route.analyze `
 对于 Lake 项目，也可在分析命令中提供 `--lake (Get-Command lake).Source`。工具先调用 `lake build +模块名:olean` 构建目标模块及 Lake 管理的依赖，再采用 `lake env` 的工作区搜索路径；它会检查传入的 Lean 与 Lake 的工具链 Git 哈希一致。Lake 模式忽略继承的 `LEAN_PATH`，避免旧产物抢先被加载；必要的额外搜索目录仍可通过 `--lean-path` 指定，并排在 Lake 工作区路径之后。构建过程和结果分别记录在 `lake-build.log` 和 `manifest.json`，构建失败或超时会停止分析。`--lake-timeout` 控制构建超时（默认 300 秒），`--lake` 与 `--source-root` 二选一。Lake 使用项目自己的配置和缓存；它不会在此步骤更新包依赖，也不保证分析期间外部构建或源码不会再变化。
 
 不传 `--blaster-path` 时，仅生成目标并将后端状态记为 `not_run`，进程返回码为 `2`。配置后端时，返回 `0` 只表示最终没有 `error` / `not_run`；其中仍可能有 `unknown`，也可能是后端错误后由具体测试找到了反例。详情以每个结果和 `backend_status` 为准。
+
+## 从一份证明开始
+
+在仓库根目录运行下列命令。工具用 Lean 解析导入，按顺序重编译本地模块，从证明文件提取命名定理，筛出它们用到的定义并调用批量分析。
+
+```powershell
+python -m smt_route.proofs --lean (Get-Command lean).Source --project examples --file examples/DependencyCaseProofs.lean --blaster-path ../Lean-blaster/.lake/build/lib/lean --z3 (Get-Command z3).Source --out sa-output/proofs
+```
+
+先看 `sa-output/proofs/report.md`。只生成依赖图和声明列表可用 `--scan-only`。用 `--theorem DependencyCase.caller_always_true` 可限定定理。增加 `--contexts` 会把陈述中的谓词调用连同实际参数和此前的假设单独分析。适用范围、Lake 用法和结果解释见 [证明依赖分析](docs/证明依赖分析.md)。
 
 ## 发现模块中的定义
 

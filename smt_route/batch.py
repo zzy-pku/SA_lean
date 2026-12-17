@@ -105,13 +105,12 @@ def summarize(target: dict, goals, results, canonical_declaration: str | None = 
         summaries.append({"kind": key[0], "parameter_index": index, "parameter_name": name,
                           "status": item["status"], "result_source": item.get("result_source"),
                           "backend_status": item.get("backend_status"), "reason": item.get("reason"),
-                          "comparison": item.get("comparison"), "testing": item.get("testing")})
+                          "comparison": item.get("comparison"), "testing": item.get("testing"),
+                          "log": item.get("log")})
     return summaries
 
 
-def main() -> int:
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--targets", type=Path, required=True)
+def add_analysis_options(p):
     p.add_argument("--lean", required=True)
     p.add_argument("--project", required=True)
     p.add_argument("--out", type=Path, required=True)
@@ -129,11 +128,21 @@ def main() -> int:
     p.add_argument("--test-timeout", type=int, default=30)
     p.add_argument("--no-preprocess", action="store_true")
     p.add_argument("--no-test-fallback", action="store_true")
-    args = p.parse_args()
+
+
+def validate_options(p, args):
     if min(args.timeout, args.lake_timeout, args.case_timeout, args.jobs, args.test_budget, args.test_timeout) < 1:
         p.error("jobs, timeouts and test budget must be positive")
     if args.lake and args.jobs != 1:
         p.error("Lake batch builds require --jobs 1")
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--targets", type=Path, required=True)
+    add_analysis_options(p)
+    args = p.parse_args()
+    validate_options(p, args)
     try:
         targets = load_targets(args.targets)
     except ValueError as exc:
@@ -141,6 +150,10 @@ def main() -> int:
     out = args.out.resolve()
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         p.error("--out must be a new or empty directory")
+    return run_batch(args, targets, out)
+
+
+def run_batch(args, targets, out, *, env=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "targets.json").write_text(json.dumps({"schema_version": 1, "targets": targets}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -162,7 +175,7 @@ def main() -> int:
                 cmd.append(flag)
         record = {**target, "directory": label, "run_log": f"{label}.log"}
         try:
-            proc = subprocess.run(cmd, cwd=Path.cwd(), capture_output=True, text=True, encoding="utf-8",
+            proc = subprocess.run(cmd, cwd=Path.cwd(), env=env, capture_output=True, text=True, encoding="utf-8",
                                   errors="replace", timeout=args.case_timeout)
             (out / record["run_log"]).write_text(proc.stdout + proc.stderr, encoding="utf-8")
             record["exit_code"] = proc.returncode
@@ -177,6 +190,7 @@ def main() -> int:
             canonical = manifest.get("canonical_declaration")
             if not isinstance(canonical, str) or not canonical:
                 raise ValueError("analysis manifest is missing the canonical declaration")
+            record["defining_module"] = manifest.get("defining_module")
             record["canonical_declaration"] = canonical
             record["goals"] = summarize(target, goals, results, canonical)
             record["status"] = "complete" if all(x["status"] in {"valid", "falsified"} for x in record["goals"]) else "unresolved"

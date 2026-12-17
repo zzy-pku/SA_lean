@@ -133,6 +133,32 @@ def parse_extracted_goals(output: str, nonce: str, declaration: str) -> list[dic
     return goals
 
 
+def lake_environment(args, lean, project, env):
+    lake_env = None
+    lake_vars = None
+    lake_paths = []
+    if args.lake:
+        lake = str(Path(args.lake).resolve())
+        lake_env = os.environ.copy()
+        # Do not let inherited module paths shadow the workspace build.
+        lake_env.pop("LEAN_PATH", None)
+        lake_env.pop("LEAN_SRC_PATH", None)
+        lake_info = run([lake, "env"], cwd=project, env=lake_env, timeout=args.timeout)
+        if lake_info.returncode:
+            raise RuntimeError("lake env failed; check the project and Lake executable")
+        lake_vars = dict(line.split("=", 1) for line in lake_info.stdout.splitlines() if "=" in line)
+        if not lake_vars.get("LEAN_PATH") or not lake_vars.get("LEAN_GITHASH"):
+            raise RuntimeError("lake env did not provide LEAN_PATH and LEAN_GITHASH")
+        git_hash = run([lean, "--githash"], cwd=project, env=lake_env, timeout=args.timeout)
+        if git_hash.returncode or git_hash.stdout.strip() != lake_vars["LEAN_GITHASH"]:
+            raise RuntimeError("--lean and Lake use different Lean toolchains")
+        for key in ("LEAN_SYSROOT", "LEAN_SRC_PATH", "LEAN_AR", "LEAN_CC", "PATH", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
+            if key in lake_vars:
+                env[key] = lake_vars[key]
+        lake_paths = [path for path in lake_vars["LEAN_PATH"].split(os.pathsep) if path]
+    return lake_env, lake_vars, lake_paths
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", required=True, help="path to the target Lean executable")
@@ -177,28 +203,9 @@ def main() -> int:
     build = out / "build" / "smt_route"
     build.mkdir(parents=True)
     env = os.environ.copy()
-    lake_env = None
-    lake_vars = None
-    lake_paths = []
+    lake_env, lake_vars, lake_paths = lake_environment(args, lean, project, env)
     if args.lake:
         lake = str(args.lake.resolve())
-        lake_env = os.environ.copy()
-        # Do not let inherited module paths shadow the workspace build.
-        lake_env.pop("LEAN_PATH", None)
-        lake_env.pop("LEAN_SRC_PATH", None)
-        lake_info = run([lake, "env"], cwd=project, env=lake_env, timeout=args.timeout)
-        if lake_info.returncode:
-            raise RuntimeError("lake env failed; check the project and Lake executable")
-        lake_vars = dict(line.split("=", 1) for line in lake_info.stdout.splitlines() if "=" in line)
-        if not lake_vars.get("LEAN_PATH") or not lake_vars.get("LEAN_GITHASH"):
-            raise RuntimeError("lake env did not provide LEAN_PATH and LEAN_GITHASH")
-        git_hash = run([lean, "--githash"], cwd=project, env=lake_env, timeout=args.timeout)
-        if git_hash.returncode or git_hash.stdout.strip() != lake_vars["LEAN_GITHASH"]:
-            raise RuntimeError("--lean and Lake use different Lean toolchains")
-        for key in ("LEAN_SYSROOT", "LEAN_SRC_PATH", "LEAN_AR", "LEAN_CC", "PATH", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
-            if key in lake_vars:
-                env[key] = lake_vars[key]
-        lake_paths = [path for path in lake_vars["LEAN_PATH"].split(os.pathsep) if path]
     paths = [str(out / "build"), *lake_paths, *(str(Path(p).resolve()) for p in args.lean_path)]
     if args.blaster_path:
         if not (args.blaster_path.resolve() / "Blaster.olean").is_file():

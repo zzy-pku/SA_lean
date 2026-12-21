@@ -74,7 +74,12 @@ try {
 
 `Pilot.redundant` 证明原规格等价于返回值和列表的空性对应关系。`Pilot.bogus` 与 `Pilot.rejects` 分别给出错误字符串被接受、空结果被拒绝的样例。早期规则对照中，仅传播真值没有告警，加入形状与成员关系后产生一条。该实验不依赖主程序的复核模块。
 
-不传 `--export` 时，`check_clever.py` 在整个可编译批次上运行这个早期原型。[仅 Lean 日志](clever/clever-lean.log)与[加入 Mathlib 的日志](clever/clever-mathlib.log)均来自原型。当前主程序的结果见[公开案例记录](../docs/评测/公开案例.json)。
+去掉 `--export` 后，脚本直接运行原型并将逐题结果打印到终端。仅用 Lean 时分析 17 题，加入 Mathlib 后分析 23 题。两次都只在第 12 题发现 1 处冗余。主程序的结果见[公开案例记录](../docs/评测/公开案例.json)。
+
+```powershell
+python -X utf8 experiments/clever/check_clever.py $lean --archive clever.zip
+python -X utf8 experiments/clever/check_clever.py $lean --archive clever.zip --mathlib $lib
+```
 
 ## Erdos830 的恒值与修订对照
 

@@ -49,6 +49,6 @@ python -m smt_route.audit --file examples/DependencyCase.lean
 | [examples/](examples/) | 演示源码、正反对照及批量输入 |
 | [tests/](tests/) | 回归测试、[人工标注](tests/expected_results.json)及两套评测入口 |
 | [experiments/](experiments/README.md) | CLEVER、VERINA 和 Erdos830 的独立复现方法，以及[四个公开仓库的扫描与人工复核](experiments/public-review/README.md) |
-| [docs/](docs/课程项目报告.md) | 课程报告、[逐项评测](docs/评测/全局性质.csv)、[公开案例证据](docs/评测/公开案例.json)、[进阶说明](docs/进阶/README.md)及[历史记录](docs/历史/README.md) |
+| [docs/](docs/课程项目报告.md) | 课程报告、[逐项评测](docs/评测/全局性质.csv)、[公开案例证据](docs/评测/公开案例.json)与[进阶说明](docs/进阶/README.md) |
 
 运行日志和编译产物写入本地 `sa-output/`，不随源码分发。

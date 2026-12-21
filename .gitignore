@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 *.olean
 *.ilean
+*.log
 .lake/
 .venv/
 sa-output/

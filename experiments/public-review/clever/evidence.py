@@ -1,6 +1,7 @@
 """Summarize the four distinct runs. Run from project root with the path to a complete suite."""
 from pathlib import Path
-import json,sys,re
+import json
+import sys
 from scan import REV, DIGEST
 
 BASE=f"https://github.com/trishullab/clever/blob/{REV}"

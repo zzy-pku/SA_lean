@@ -4,7 +4,6 @@ Run from SA_lean root; --out must be a fresh directory. No external code downloa
 import argparse,hashlib,os,sys,re,json,subprocess
 from pathlib import Path
 from zipfile import ZipFile
-from collections import Counter
 
 REV='8348039a7ff7730a126d761e71d0439735eeb3e2'
 DIGEST='0817e3bb6eb42ea529ba2d77978ddb041663ec3e2101334783c70a533ecfc632'

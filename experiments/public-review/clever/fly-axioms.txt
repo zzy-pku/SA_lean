@@ -1,0 +1,4 @@
+'C72.correctness' depends on axioms: [propext, Quot.sound]
+'C72.alwaysFalse' depends on axioms: [propext]
+'C72.permitted_on_true_case' depends on axioms: [propext]
+'C72.different_answer' depends on axioms: [propext, Quot.sound]

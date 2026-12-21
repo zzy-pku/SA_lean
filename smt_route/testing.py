@@ -235,7 +235,9 @@ def values_for_type(text: str) -> list[str]:
 def _domains(binders: list[dict]) -> list[list[str]]:
     result = []
     for binder in binders:
-        if binder.get("binder_info") != "explicit":
+        implicit_nat = (binder.get("binder_info") in ("implicit", "strict_implicit")
+                        and binder.get("type_shape") == {"kind": "base", "name": "Nat"})
+        if binder.get("binder_info") != "explicit" and not implicit_nat:
             raise Unsupported("implicit, instance or missing binder metadata")
         if "type_shape" not in binder:
             result.append(values_for_type(binder["type"]))
@@ -343,15 +345,69 @@ def _matching_input_types(left: dict, right: dict, shift: int) -> bool:
     return left["type"] == right["type"]
 
 
+def _shared_fin_pairs(goal, budget):
+    """Vary a Nat bound, reusing exactly the same index in both legal domains."""
+    count, i = goal.get("parameter_count"), goal.get("parameter_index")
+    bs = goal["binders"]
+    nat = {"kind": "base", "name": "Nat"}
+    if (type(count) is not int or type(i) is not int or not 0 <= i < count < len(bs)
+            or bs[i]["type_shape"] != nat or bs[count]["type_shape"] != nat):
+        raise Unsupported("missing shared Fin telescope")
+    offsets = {}
+    for j, b in enumerate(bs[:count]):
+        shape = b["type_shape"]
+        if shape.get("kind") != "fin_from_nat":
+            continue
+        off = shape.get("offset")
+        if (shape.get("parameter_index") != i or j <= i or type(off) is not int
+                or not 0 <= off <= 8 or b["binder_info"] != "explicit"):
+            raise Unsupported("unsupported shared Fin dependency")
+        offsets[j] = off
+    if not offsets or len(bs) != count + 1 + len(offsets):
+        raise Unsupported("only shared Fin inputs without additional proofs are executable")
+    for b, off in zip(bs[count+1:], offsets.values()):
+        if b["type_shape"] != {"kind": "fin_from_nat", "parameter_index": count, "offset": off}:
+            raise Unsupported("inconsistent shared Fin bounds")
+
+    def pairs(n, m):
+        if any(n + off == 0 for off in offsets.values()):
+            return
+        concrete = bs[:count]
+        for j in offsets:
+            concrete[j] = {**bs[j], "type_shape": nat}
+        domains = _domains(concrete)
+        domains[i] = [f"({n} : Nat)"]
+        for j, off in offsets.items():
+            k = n + off
+            domains[j] = sorted(x for x in {0, 1, 2, k - 1} if x < k)
+        for row in _balanced_product(domains, budget):
+            left, right = list(row), list(row)
+            right[i] = f"({m} : Nat)"
+            for j, off in offsets.items():
+                left[j] = f"(⟨{row[j]}, by decide⟩ : Fin {n+off})"
+                right[j] = f"(⟨{row[j]}, by decide⟩ : Fin {m+off})"
+            yield {"left": left, "right": right}
+
+    streams = (pairs(n, m) for n, m in combinations(NAT_SAMPLES, 2))
+    return list(islice(_interleave(streams), budget))
+
+
 def generate_cases(goal: dict, budget: int) -> list[dict]:
     if budget < 1:
         raise Unsupported("test budget must be positive")
     if goal.get("definition_safe") is not True:
         raise Unsupported("target is unsafe, partial, or missing safety metadata")
-    if goal.get("comparison", "ordinary") != "ordinary" or goal.get("universe_parameters"):
+    comparison = goal.get("comparison", "ordinary")
+    if goal.get("universe_parameters") or comparison.startswith("heterogeneous"):
         raise Unsupported("dependent or universe-polymorphic goal")
     binders = goal["binders"]
     kind = goal["kind"]
+    if comparison in ("shared_value", "shared_value_projected") and kind == "independent":
+        return _shared_fin_pairs(goal, budget)
+    if comparison not in ("ordinary", "projected"):
+        raise Unsupported("no concrete generator for guarded inputs")
+    if comparison == "projected" and kind == "independent" and len(binders) != goal.get("parameter_count", -1) + 1:
+        raise Unsupported("projected output with additional dependent inputs")
     if kind == "independent":
         if len(binders) < 2:
             raise Unsupported("invalid independent goal binders")
@@ -382,13 +438,15 @@ def generate_cases(goal: dict, budget: int) -> list[dict]:
 
 
 def _application(goal: dict, arguments: list[str]) -> str:
-    return "(" + " ".join([goal["declaration"], *arguments]) + ")"
+    explicit = any(b.get("binder_info") in ("implicit", "strict_implicit") for b in goal["binders"])
+    name = ("@" if explicit else "") + goal["declaration"]
+    return "(" + " ".join([name, *arguments]) + ")"
 
 
 def _observed(goal: dict, arguments: list[str]) -> str:
     app = _application(goal, arguments)
     if not goal.get("is_predicate"):
-        return app
+        return app + ".val" if goal.get("comparison") in ("projected", "shared_value_projected") else app
     # This synthesizes an executable Decidable instance; it does not prove the
     # analysis goal. Failure to synthesize is reported as unsupported testing.
     dependencies = [d for d in goal.get("unfold_dependencies", []) if IDENT.fullmatch(d)]
@@ -464,7 +522,9 @@ def search_counterexample(lean: str, project: Path, module: str, goal: dict, env
         return {**result, "status": "error", "reason": "invalid evaluation witness outputs"}
     case = cases[case_index]
     params = goal["binders"]
-    if goal["kind"] == "independent":
+    if "parameter_count" in goal:
+        params = params[:goal["parameter_count"]]
+    elif goal["kind"] == "independent":
         params = params[:-1]
     elif goal["kind"] == "constant":
         params = params[:len(params) // 2]

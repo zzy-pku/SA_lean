@@ -1,0 +1,622 @@
+{
+  "lean_version": "4.24.0",
+  "note": "行号对应实验提取后的模块。文件名为复现时生成的相对路径，原始日志未包含在此摘要。",
+  "CLEVER": {
+    "repository": "trishullab/clever",
+    "revision": "8348039a7ff7730a126d761e71d0439735eeb3e2",
+    "selected": 37,
+    "compiled": 23,
+    "auxiliary": 3,
+    "module": "CleverAudit",
+    "counts": {
+      "definitions": 26,
+      "findings": 1,
+      "errors": 0,
+      "by_kind": {
+        "redundant_or": 1
+      }
+    },
+    "definitions": [
+      {
+        "declaration": "balanced_paren_non_computable",
+        "line": 5,
+        "last_line": 10,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 5,
+          "splits": 0,
+          "visited": 34
+        }
+      },
+      {
+        "declaration": "is_subsequence",
+        "line": 12,
+        "last_line": 17,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 2,
+          "splits": 0,
+          "visited": 35
+        }
+      },
+      {
+        "declaration": "digit_sum",
+        "line": 19,
+        "last_line": 26,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 2,
+          "splits": 0,
+          "visited": 53
+        }
+      },
+      {
+        "declaration": "C5.problem_spec",
+        "line": 28,
+        "last_line": 45,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 16,
+          "refinements": 122,
+          "splits": 21,
+          "visited": 103
+        }
+      },
+      {
+        "declaration": "C11.problem_spec",
+        "line": 48,
+        "last_line": 65,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 4,
+          "refinements": 69,
+          "splits": 8,
+          "visited": 114
+        }
+      },
+      {
+        "declaration": "C12.problem_spec",
+        "line": 68,
+        "last_line": 83,
+        "findings": [
+          {
+            "assumptions": [],
+            "evidence": [
+              "局部展开 let spec",
+              "局部展开 spec(result := result)",
+              "要求成立 ∃ longest,\n  result = some longest ∧\n    longest ∈ strings ∧\n      ∀ s ∈ strings,\n        s.length ≤ longest.length →\n          ∃ i < strings.length, strings[i]! = longest ∧ ∀ j < i, strings[j]!.length < longest.length",
+              "剩余抽象状态数 1",
+              "strings 为非空列表",
+              "result 为 some",
+              "再要求不成立 result = none ↔ strings.length = 0",
+              "剩余抽象状态数 0"
+            ],
+            "expression": "∃ longest,\n  result = some longest ∧\n    longest ∈ strings ∧\n      ∀ s ∈ strings,\n        s.length ≤ longest.length →\n          ∃ i < strings.length, strings[i]! = longest ∧ ∀ j < i, strings[j]!.length < longest.length",
+            "instantiations": [
+              "let spec",
+              "spec(result := result)"
+            ],
+            "kind": "redundant_or",
+            "path": "body.lambda.lambda.let.exists.lambda.and.right.or.right",
+            "reason": "该项不可能独自使析取成立，单独移除它不改变真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+            "scope": "expanded_use",
+            "status": "static",
+            "engine_status": "candidate"
+          }
+        ],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 1,
+          "max_states": 3,
+          "refinements": 64,
+          "splits": 7,
+          "visited": 68
+        }
+      },
+      {
+        "declaration": "C36.problem_spec",
+        "line": 86,
+        "last_line": 101,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 19,
+          "refinements": 184,
+          "splits": 31,
+          "visited": 119
+        }
+      },
+      {
+        "declaration": "C50.problem_spec",
+        "line": 104,
+        "last_line": 124,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 4,
+          "refinements": 100,
+          "splits": 10,
+          "visited": 154
+        }
+      },
+      {
+        "declaration": "C56.problem_spec",
+        "line": 127,
+        "last_line": 139,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 3,
+          "refinements": 21,
+          "splits": 3,
+          "visited": 38
+        }
+      },
+      {
+        "declaration": "C61.problem_spec",
+        "line": 142,
+        "last_line": 154,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 3,
+          "refinements": 21,
+          "splits": 3,
+          "visited": 38
+        }
+      },
+      {
+        "declaration": "C68.problem_spec",
+        "line": 157,
+        "last_line": 173,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 5,
+          "refinements": 157,
+          "splits": 19,
+          "visited": 123
+        }
+      },
+      {
+        "declaration": "C74.problem_spec",
+        "line": 176,
+        "last_line": 194,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 5,
+          "refinements": 69,
+          "splits": 12,
+          "visited": 103
+        }
+      },
+      {
+        "declaration": "C98.problem_spec",
+        "line": 197,
+        "last_line": 214,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 10,
+          "refinements": 112,
+          "splits": 21,
+          "visited": 124
+        }
+      },
+      {
+        "declaration": "C111.problem_spec",
+        "line": 217,
+        "last_line": 236,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 3,
+          "refinements": 82,
+          "splits": 8,
+          "visited": 106
+        }
+      },
+      {
+        "declaration": "C115.problem_spec",
+        "line": 239,
+        "last_line": 256,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 5,
+          "refinements": 59,
+          "splits": 9,
+          "visited": 89
+        }
+      },
+      {
+        "declaration": "C117.problem_spec",
+        "line": 259,
+        "last_line": 288,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 7,
+          "refinements": 185,
+          "splits": 24,
+          "visited": 276
+        }
+      },
+      {
+        "declaration": "C119.problem_spec",
+        "line": 291,
+        "last_line": 308,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 7,
+          "refinements": 88,
+          "splits": 13,
+          "visited": 124
+        }
+      },
+      {
+        "declaration": "C127.problem_spec",
+        "line": 311,
+        "last_line": 332,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 8,
+          "refinements": 106,
+          "splits": 15,
+          "visited": 90
+        }
+      },
+      {
+        "declaration": "C135.problem_spec",
+        "line": 335,
+        "last_line": 351,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 4,
+          "refinements": 62,
+          "splits": 9,
+          "visited": 90
+        }
+      },
+      {
+        "declaration": "C141.problem_spec",
+        "line": 354,
+        "last_line": 374,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 18,
+          "refinements": 406,
+          "splits": 71,
+          "visited": 142
+        }
+      },
+      {
+        "declaration": "C145.problem_spec",
+        "line": 377,
+        "last_line": 397,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 2,
+          "refinements": 29,
+          "splits": 2,
+          "visited": 58
+        }
+      },
+      {
+        "declaration": "C148.problem_spec",
+        "line": 400,
+        "last_line": 424,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 5,
+          "refinements": 86,
+          "splits": 8,
+          "visited": 354
+        }
+      },
+      {
+        "declaration": "C149.problem_spec",
+        "line": 427,
+        "last_line": 446,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 2,
+          "refinements": 42,
+          "splits": 4,
+          "visited": 61
+        }
+      },
+      {
+        "declaration": "C150.problem_spec",
+        "line": 449,
+        "last_line": 461,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 5,
+          "refinements": 74,
+          "splits": 13,
+          "visited": 36
+        }
+      },
+      {
+        "declaration": "C157.problem_spec",
+        "line": 464,
+        "last_line": 479,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 7,
+          "refinements": 112,
+          "splits": 22,
+          "visited": 69
+        }
+      },
+      {
+        "declaration": "C161.problem_spec",
+        "line": 482,
+        "last_line": 502,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 5,
+          "refinements": 98,
+          "splits": 16,
+          "visited": 114
+        }
+      }
+    ],
+    "skipped": [
+      "Skipped C1 (elaboration): Unknown identifier `count_paren_groups`",
+      "Skipped C64 (elaboration): Invalid field `toString`: The environment does not contain `String.toString`",
+      "Skipped C83 (elaboration): Invalid field `ncard`: The environment does not contain `Function.ncard`",
+      "Skipped C84 (elaboration): Unknown constant `Nat.ofDigits`",
+      "Skipped C91 (elaboration): Invalid field `toString`: The environment does not contain `String.toString`",
+      "Skipped C97 (elaboration): unexpected token '|'; expected term",
+      "Skipped C101 (elaboration): Invalid field `toString`: The environment does not contain `String.toString`",
+      "Skipped C102 (elaboration): failed to synthesize",
+      "Skipped C116 (elaboration): Unknown constant `Nat.digits`",
+      "Skipped C125 (elaboration): Unknown identifier `abs`",
+      "Skipped C129 (elaboration): Invalid field `containsSubstr`: The environment does not contain `String.containsSubstr`",
+      "Skipped C132 (elaboration): Unknown identifier `count_max_paren_depth`",
+      "Skipped C140 (elaboration): Invalid field `toString`: The environment does not contain `String.toString`",
+      "Skipped C151 (elaboration): failed to synthesize"
+    ]
+  },
+  "VERINA": {
+    "repository": "sunblaze-ucb/verina",
+    "revision": "66b3ce5014edafb20cb26b87c681e7f31847249f",
+    "module": "VerinaCases",
+    "counts": {
+      "definitions": 2,
+      "findings": 1,
+      "errors": 0,
+      "by_kind": {
+        "ambiguous_output": 1
+      }
+    },
+    "definitions": [
+      {
+        "declaration": "V34.findEvenNumbers_postcond",
+        "line": 41,
+        "last_line": 49,
+        "findings": [
+          {
+            "kind": "ambiguous_output",
+            "status": "witness",
+            "expression": "V34.findEvenNumbers_postcond",
+            "path": "output.result",
+            "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+            "evidence": [
+              "固定输入 arr = #[0, 0, 2]",
+              "Lean 执行接受 result = #[0, 0, 2]",
+              "Lean 执行接受 result = #[0, 2, 0]"
+            ]
+          }
+        ],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 2,
+          "refinements": 29,
+          "splits": 2,
+          "visited": 99
+        },
+        "search": {
+          "status": "found",
+          "stats": {
+            "budget": 7225,
+            "accepted": 25,
+            "possible": 7225,
+            "tested": 1985,
+            "visited": 24
+          },
+          "engine": "bounded_lean_evaluation",
+          "output_parameter": "result",
+          "witness": {
+            "inputs": [
+              {
+                "name": "arr",
+                "type": "Array Int",
+                "value": [
+                  0,
+                  0,
+                  2
+                ]
+              }
+            ],
+            "output_name": "result",
+            "output_type": "Array Int",
+            "outputs": [
+              [
+                0,
+                0,
+                2
+              ],
+              [
+                0,
+                2,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "declaration": "V89.SetToSeq_postcond",
+        "line": 89,
+        "last_line": 96,
+        "findings": [],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 3,
+          "refinements": 26,
+          "splits": 3,
+          "visited": 55
+        },
+        "search": {
+          "status": "unknown",
+          "stats": {
+            "budget": 7225,
+            "accepted": 85,
+            "possible": 7225,
+            "tested": 7225,
+            "visited": 85
+          },
+          "engine": "bounded_lean_evaluation",
+          "output_parameter": "result"
+        }
+      }
+    ]
+  },
+  "Erdos830": {
+    "repository": "google-deepmind/formal-conjectures",
+    "revision": "2ff75e1ab78d4f864368fb061ddc57a4934359bc",
+    "control": "experiments/erdos830/Fixed.lean",
+    "module": "Old",
+    "counts": {
+      "definitions": 1,
+      "findings": 2,
+      "errors": 0,
+      "by_kind": {
+        "constant": 1,
+        "independent": 1
+      }
+    },
+    "definitions": [
+      {
+        "declaration": "Erdos830.A",
+        "line": 49,
+        "last_line": 51,
+        "findings": [
+          {
+            "kind": "constant",
+            "expression": "∀ (x x_1 : ℝ), Erdos830.A x = Erdos830.A x_1",
+            "status": "kernel",
+            "reason": "在原声明的完整输入域上，Lean 已核验此目标。",
+            "path": "body",
+            "evidence": [
+              "证明文件 verify-0000/proof-000.lean"
+            ],
+            "engine_status": "native"
+          },
+          {
+            "kind": "independent",
+            "expression": "∀ (x sa_alternative : ℝ), Erdos830.A x = Erdos830.A sa_alternative",
+            "status": "kernel",
+            "reason": "在原声明的完整输入域上，Lean 已核验此目标。",
+            "path": "body",
+            "evidence": [
+              "证明文件 verify-0000/proof-001.lean"
+            ],
+            "engine_status": "native",
+            "parameter_index": 0,
+            "parameter": "x"
+          }
+        ],
+        "clause_stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 0,
+          "splits": 0,
+          "visited": 31
+        },
+        "verification": [
+          {
+            "status": "valid",
+            "source": "proof-000.lean",
+            "goal": "∀ (x x_1 : ℝ), Erdos830.A x = Erdos830.A x_1",
+            "kind": "constant",
+            "parameter_index": null,
+            "comparison": "ordinary",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "result_source": "lean_kernel",
+            "data_parameter": false
+          },
+          {
+            "status": "valid",
+            "source": "proof-001.lean",
+            "goal": "∀ (x sa_alternative : ℝ), Erdos830.A x = Erdos830.A sa_alternative",
+            "kind": "independent",
+            "parameter_index": 0,
+            "comparison": "ordinary",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "result_source": "lean_kernel",
+            "data_parameter": true
+          }
+        ]
+      }
+    ]
+  }
+}

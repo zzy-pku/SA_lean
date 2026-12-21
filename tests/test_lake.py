@@ -34,7 +34,7 @@ class LakeConfigurationTest(unittest.TestCase):
                 if command[-1] == "--githash":
                     return SimpleNamespace(returncode=0, stdout="differenthash\n", stderr="")
                 self.fail(f"unexpected command: {command}")
-            with patch.object(analyze, "run", side_effect=stub), patch("sys.argv", argv):
+            with patch("smt_route.lean_env.run", side_effect=stub), patch("sys.argv", argv):
                 with self.assertRaisesRegex(RuntimeError, "different Lean toolchains"):
                     analyze.main()
             self.assertEqual(len(calls), 2)

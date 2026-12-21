@@ -1,0 +1,1473 @@
+{
+  "upstream": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/README.md",
+  "source_digest": "0817e3bb6eb42ea529ba2d77978ddb041663ec3e2101334783c70a533ecfc632",
+  "lean_upstream": "4.27.0",
+  "lean_used": "4.24.0",
+  "all": 161,
+  "included": [
+    0,
+    2,
+    3,
+    4,
+    5,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    63,
+    65,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    80,
+    81,
+    82,
+    85,
+    87,
+    89,
+    90,
+    92,
+    93,
+    95,
+    96,
+    97,
+    98,
+    100,
+    102,
+    105,
+    106,
+    109,
+    110,
+    111,
+    113,
+    114,
+    115,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    130,
+    131,
+    133,
+    134,
+    135,
+    136,
+    138,
+    139,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    152,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    163
+  ],
+  "in_previous_or_subset": [
+    5,
+    11,
+    12,
+    36,
+    50,
+    56,
+    61,
+    68,
+    74,
+    97,
+    98,
+    102,
+    111,
+    115,
+    117,
+    119,
+    125,
+    127,
+    135,
+    141,
+    145,
+    148,
+    149,
+    150,
+    157,
+    161
+  ],
+  "skipped": {
+    "C1.problem_spec": "Unknown identifier `count_paren_groups`",
+    "C101.problem_spec": "Invalid field `toString`: The environment does not contain `String.toString`",
+    "C103.problem_spec": "Unknown constant `List.Ico`",
+    "C104.problem_spec": "Unknown constant `Nat.digits`",
+    "C107.problem_spec": "Unknown constant `Nat.digits`",
+    "C108.problem_spec": "Unknown constant `Nat.digits`",
+    "C112.problem_spec": "Invalid field `toString`: The environment does not contain `String.toString`",
+    "C116.problem_spec": "Unknown constant `Nat.digits`",
+    "C129.problem_spec": "Invalid field `containsSubstr`: The environment does not contain `String.containsSubstr`",
+    "C132.problem_spec": "Unknown identifier `count_max_paren_depth`",
+    "C140.problem_spec": "Invalid field `toString`: The environment does not contain `String.toString`",
+    "C151.problem_spec": "failed to synthesize",
+    "C153.problem_spec": "Invalid field `toString`: The environment does not contain `String.toString`",
+    "C154.problem_spec": "Invalid field `toString`: The environment does not contain `String.toString`",
+    "C23.problem_spec": "Invalid field `toString`: The environment does not contain `String.toString`",
+    "C32.problem_spec": "Unknown identifier `Polynomial`",
+    "C39.problem_spec": "Unknown constant `Nat.fib`",
+    "C6.problem_spec": "Invalid field `splitToList`: The environment does not contain `String.splitToList`",
+    "C62.problem_spec": "Unknown identifier `check_derivative`",
+    "C64.problem_spec": "Invalid field `toString`: The environment does not contain `String.toString`",
+    "C66.problem_spec": "Invalid field `toString`: The environment does not contain `String.toString`",
+    "C7.problem_spec": "Invalid field `containsSubstr`: The environment does not contain `String.containsSubstr`",
+    "C78.problem_spec": "Invalid field `toString`: The environment does not contain `String.toString`",
+    "C79.problem_spec": "Unknown constant `Nat.ofDigits`",
+    "C83.problem_spec": "Invalid field `ncard`: The environment does not contain `Function.ncard`",
+    "C84.problem_spec": "Unknown constant `Nat.ofDigits`",
+    "C86.problem_spec": "Invalid field `splitToList`: The environment does not contain `String.splitToList`",
+    "C88.problem_spec": "expected line break or token",
+    "C91.problem_spec": "Invalid field `toString`: The environment does not contain `String.toString`",
+    "C94.problem_spec": "Unknown constant `Nat.digits`",
+    "C99.problem_spec": "Invalid field `splitToList`: The environment does not contain `String.splitToList`"
+  },
+  "budgets": {
+    "C131.problem_spec": 1,
+    "C142.problem_spec": 3
+  },
+  "counts_per_run": {
+    "run01": {
+      "definitions": 128,
+      "findings": 17,
+      "errors": 0,
+      "by_kind": {
+        "redundant_and": 13,
+        "redundant_or": 1,
+        "vacuous_implication": 3
+      }
+    },
+    "supplement": {
+      "definitions": 2,
+      "findings": 2,
+      "errors": 0,
+      "by_kind": {
+        "redundant_and": 2
+      }
+    },
+    "relations01": {
+      "definitions": 18,
+      "findings": 11,
+      "errors": 1,
+      "by_kind": {
+        "ambiguous_output": 7,
+        "redundant_and": 3,
+        "vacuous_implication": 1
+      }
+    },
+    "guarded": {
+      "definitions": 4,
+      "findings": 3,
+      "errors": 0,
+      "by_kind": {
+        "ambiguous_output": 3
+      }
+    }
+  },
+  "errors": {
+    "relations01": [
+      "C68.projected / output: 执行出现异常或占位证明，已忽略结果"
+    ]
+  },
+  "output_search": {
+    "3": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 85,
+        "possible": 170,
+        "tested": 170,
+        "visited": 85
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    },
+    "5": {
+      "status": "found",
+      "stats": {
+        "budget": 60000,
+        "accepted": 3,
+        "possible": 50575,
+        "tested": 91,
+        "visited": 2
+      },
+      "findings": [
+        {
+          "kind": "ambiguous_output",
+          "status": "witness",
+          "expression": "C5.projected",
+          "path": "output.candidate",
+          "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+          "evidence": [
+            "固定输入 numbers = [0], delimeter = 0",
+            "Lean 执行接受 candidate = [0]",
+            "Lean 执行接受 candidate = [0, 0]"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    "9": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 85,
+        "possible": 7225,
+        "tested": 7225,
+        "visited": 85
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    },
+    "30": {
+      "status": "found",
+      "stats": {
+        "budget": 60000,
+        "accepted": 13,
+        "possible": 7225,
+        "tested": 950,
+        "visited": 12
+      },
+      "findings": [
+        {
+          "kind": "ambiguous_output",
+          "status": "witness",
+          "expression": "C30.projected",
+          "path": "output.candidate",
+          "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+          "evidence": [
+            "固定输入 numbers = [1, 2]",
+            "Lean 执行接受 candidate = [1, 2]",
+            "Lean 执行接受 candidate = [2, 1]"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    "35": {
+      "status": "found",
+      "stats": {
+        "budget": 60000,
+        "accepted": 2,
+        "possible": 595,
+        "tested": 2,
+        "visited": 1
+      },
+      "findings": [
+        {
+          "kind": "ambiguous_output",
+          "status": "witness",
+          "expression": "C35.projected",
+          "path": "output.candidate",
+          "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+          "evidence": [
+            "固定输入 l = []",
+            "Lean 执行接受 candidate = 0",
+            "Lean 执行接受 candidate = 1"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    "42": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 40,
+        "possible": 7225,
+        "tested": 7225,
+        "visited": 85
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    },
+    "52": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 595,
+        "possible": 1190,
+        "tested": 1190,
+        "visited": 595
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    },
+    "53": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 36,
+        "possible": 343,
+        "tested": 343,
+        "visited": 49
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    },
+    "68": {
+      "status": "error",
+      "stats": {
+        "budget": 60000
+      },
+      "findings": [],
+      "reason": "执行出现异常或占位证明，已忽略结果"
+    },
+    "69": {
+      "status": "found",
+      "stats": {
+        "budget": 60000,
+        "accepted": 2,
+        "possible": 595,
+        "tested": 2,
+        "visited": 1
+      },
+      "findings": [
+        {
+          "kind": "ambiguous_output",
+          "status": "witness",
+          "expression": "C69.projected",
+          "path": "output.candidate",
+          "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+          "evidence": [
+            "固定输入 numbers = []",
+            "Lean 执行接受 candidate = 0",
+            "Lean 执行接受 candidate = 1"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    "72": {
+      "status": "found",
+      "stats": {
+        "budget": 60000,
+        "accepted": 2,
+        "possible": 1190,
+        "tested": 2,
+        "visited": 1
+      },
+      "findings": [
+        {
+          "kind": "ambiguous_output",
+          "status": "witness",
+          "expression": "C72.projected",
+          "path": "output.candidate",
+          "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+          "evidence": [
+            "固定输入 q = [], w = 0",
+            "Lean 执行接受 candidate = false",
+            "Lean 执行接受 candidate = true"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    "97": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 21,
+        "possible": 343,
+        "tested": 343,
+        "visited": 49
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    },
+    "114": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 83,
+        "possible": 595,
+        "tested": 595,
+        "visited": 85
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    },
+    "126": {
+      "status": "found",
+      "stats": {
+        "budget": 60000,
+        "accepted": 2,
+        "possible": 170,
+        "tested": 2,
+        "visited": 1
+      },
+      "findings": [
+        {
+          "kind": "ambiguous_output",
+          "status": "witness",
+          "expression": "C126.projected",
+          "path": "output.candidate",
+          "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+          "evidence": [
+            "固定输入 lst = []",
+            "Lean 执行接受 candidate = false",
+            "Lean 执行接受 candidate = true"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    "150": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 294,
+        "possible": 2401,
+        "tested": 2401,
+        "visited": 343
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    },
+    "157": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 216,
+        "possible": 432,
+        "tested": 432,
+        "visited": 216
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    },
+    "159": {
+      "status": "found",
+      "stats": {
+        "budget": 60000,
+        "accepted": 2,
+        "possible": 8640,
+        "tested": 6,
+        "visited": 1
+      },
+      "findings": [
+        {
+          "kind": "ambiguous_output",
+          "status": "witness",
+          "expression": "C159.projected",
+          "path": "output.candidate",
+          "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+          "evidence": [
+            "固定输入 number = 0, need = 0, remaining = 0",
+            "Lean 执行接受 candidate = [0, 0]",
+            "Lean 执行接受 candidate = [0, 1]"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    "163": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 4,
+        "possible": 1440,
+        "tested": 1440,
+        "visited": 36
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    }
+  },
+  "guarded_search": {
+    "68": {
+      "status": "found",
+      "stats": {
+        "budget": 60000,
+        "accepted": 2,
+        "possible": 1600,
+        "tested": 57,
+        "visited": 2
+      },
+      "findings": [
+        {
+          "kind": "ambiguous_output",
+          "status": "witness",
+          "expression": "GuardChecks.pluck",
+          "path": "output.candidate",
+          "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+          "evidence": [
+            "固定输入 numbers = [0]",
+            "Lean 执行接受 candidate = [0, 0]",
+            "Lean 执行接受 candidate = [0, 1, 0]"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    "69": {
+      "status": "found",
+      "stats": {
+        "budget": 60000,
+        "accepted": 2,
+        "possible": 595,
+        "tested": 17,
+        "visited": 3
+      },
+      "findings": [
+        {
+          "kind": "ambiguous_output",
+          "status": "witness",
+          "expression": "GuardChecks.frequency",
+          "path": "output.candidate",
+          "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+          "evidence": [
+            "固定输入 numbers = [1]",
+            "Lean 执行接受 candidate = 1",
+            "Lean 执行接受 candidate = -1"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    "72": {
+      "status": "found",
+      "stats": {
+        "budget": 60000,
+        "accepted": 2,
+        "possible": 1190,
+        "tested": 174,
+        "visited": 87
+      },
+      "findings": [
+        {
+          "kind": "ambiguous_output",
+          "status": "witness",
+          "expression": "GuardChecks.flying",
+          "path": "output.candidate",
+          "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+          "evidence": [
+            "固定输入 q = [0], w = 1",
+            "Lean 执行接受 candidate = false",
+            "Lean 执行接受 candidate = true"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    "35": {
+      "status": "unknown",
+      "stats": {
+        "budget": 60000,
+        "accepted": 84,
+        "possible": 595,
+        "tested": 595,
+        "visited": 85
+      },
+      "findings": [],
+      "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。"
+    }
+  },
+  "review": [
+    {
+      "problem": 5,
+      "classification": "output",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_5.lean#L3-L75",
+      "spec": {
+        "problem": 5,
+        "path": "src/lean4/human_eval/problem_5.lean",
+        "from": 21,
+        "to": 38,
+        "sha256": "7494ca4ad8950ecbeaf221d7d2d819cbd93d47308ba780286308f7e1939f1d6e",
+        "or_subset": true
+      },
+      "alerts": [],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "singleton_witness",
+        "singleton_intersperse",
+        "singleton_official"
+      ]
+    },
+    {
+      "problem": 12,
+      "classification": "previous",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_12.lean#L3-L35",
+      "spec": {
+        "problem": 12,
+        "path": "src/lean4/human_eval/problem_12.lean",
+        "from": 20,
+        "to": 35,
+        "sha256": "93ff3fe93acb3a16ea1a5659f76b811d740443cda3ee653d2d76c851f1ffb63a",
+        "or_subset": true
+      },
+      "alerts": [
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "要求成立 ∃ longest,\n  result = some longest ∧\n    longest ∈ strings ∧\n      ∀ s ∈ strings,\n        s.length ≤ longest.length →\n          ∃ i < strings.length, strings[i]! = longest ∧ ∀ j < i, strings[j]!.length < longest.length",
+            "剩余抽象状态数 1",
+            "strings 为非空列表",
+            "result 为 some",
+            "再要求不成立 result = none ↔ strings.length = 0",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "∃ longest,\n  result = some longest ∧\n    longest ∈ strings ∧\n      ∀ s ∈ strings,\n        s.length ≤ longest.length →\n          ∃ i < strings.length, strings[i]! = longest ∧ ∀ j < i, strings[j]!.length < longest.length",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)"
+          ],
+          "kind": "redundant_or",
+          "path": "body.lambda.lambda.let.exists.lambda.and.right.or.right",
+          "reason": "该项不可能独自使析取成立，单独移除它不改变真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "longest_content_unused"
+      ]
+    },
+    {
+      "problem": 30,
+      "classification": "uncertain_order",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_30.lean#L3-L30",
+      "spec": {
+        "problem": 30,
+        "path": "src/lean4/human_eval/problem_30.lean",
+        "from": 17,
+        "to": 30,
+        "sha256": "fbc52f612d234465a9e9809cafc7db27537e32044cf58dd222ad820e74b7cf6f",
+        "or_subset": false
+      },
+      "alerts": [],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "reversed_filter"
+      ]
+    },
+    {
+      "problem": 35,
+      "classification": "outside_intended_domain",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_35.lean#L3-L29",
+      "spec": {
+        "problem": 35,
+        "path": "src/lean4/human_eval/problem_35.lean",
+        "from": 17,
+        "to": 29,
+        "sha256": "2f05c2194473edf3ff1a3196800903390f5d01668189212c4ff9314cc255c378",
+        "or_subset": false
+      },
+      "alerts": [],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "max_unique"
+      ]
+    },
+    {
+      "problem": 44,
+      "classification": "adjacent",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_44.lean#L3-L37",
+      "spec": {
+        "problem": 44,
+        "path": "src/lean4/human_eval/problem_44.lean",
+        "from": 21,
+        "to": 37,
+        "sha256": "27ddd3ff4dfa1dc1be3dd878ea175748c50738d22a0ff3c52812586101f650b9",
+        "or_subset": false
+      },
+      "alerts": [
+        {
+          "assumptions": [
+            "i < (List.map (fun c => c.toNat - '0'.toNat) result.toList).length"
+          ],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "局部展开 let result_array",
+            "局部展开 let pow_array",
+            "局部展开 let pow_sum",
+            "路径前提 i < (List.map (fun c => c.toNat - '0'.toNat) result.toList).length",
+            "要求成立 (List.map (fun c => c.toNat - '0'.toNat) result.toList)[i]! < base",
+            "剩余抽象状态数 1",
+            "再要求不成立 0 ≤ (List.map (fun c => c.toNat - '0'.toNat) result.toList)[i]!",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "0 ≤ (List.map (fun c => c.toNat - '0'.toNat) result.toList)[i]!",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)",
+            "let result_array",
+            "let pow_array",
+            "let pow_sum"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.lambda.let.exists.lambda.and.right.let.let.let.and.right.forall.conclusion.premise.and.right",
+          "reason": "在所列路径前提下，另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "base_illegal_symbol",
+        "base_empty"
+      ]
+    },
+    {
+      "problem": 45,
+      "classification": "direct",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_45.lean#L3-L29",
+      "spec": {
+        "problem": 45,
+        "path": "src/lean4/human_eval/problem_45.lean",
+        "from": 17,
+        "to": 29,
+        "sha256": "8d56e01ccb41ac828679c3c412f821523af6c60a40a9220c83649fc85c72f889",
+        "or_subset": false
+      },
+      "alerts": [
+        {
+          "assumptions": [
+            "a = 0"
+          ],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "路径前提 a = 0",
+            "要求成立 result = 0",
+            "剩余抽象状态数 1",
+            "再要求不成立 a ≠ 0 → 2 * result / a = h",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "a ≠ 0 → 2 * result / a = h",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.lambda.let.exists.lambda.and.right.conclusion.and.right",
+          "reason": "在所列路径前提下，另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        },
+        {
+          "assumptions": [
+            "a = 0"
+          ],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "路径前提 a = 0",
+            "要求前提成立 a ≠ 0",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "a ≠ 0",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)"
+          ],
+          "kind": "vacuous_implication",
+          "path": "body.lambda.lambda.lambda.let.exists.lambda.and.right.conclusion.and.right.premise",
+          "reason": "在所列路径前提下，蕴含前提不可满足，后件无法影响该蕴含的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "area_iff",
+        "zero_area_always_accepted"
+      ]
+    },
+    {
+      "problem": 68,
+      "classification": "output",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_68.lean#L3-L43",
+      "spec": {
+        "problem": 68,
+        "path": "src/lean4/human_eval/problem_68.lean",
+        "from": 27,
+        "to": 43,
+        "sha256": "153edf862e37257cac8ede3199e2405d443dd8e98494d9833b02819de8fff61a",
+        "or_subset": true
+      },
+      "alerts": [],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "pluck_witness"
+      ]
+    },
+    {
+      "problem": 69,
+      "classification": "output",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_69.lean#L3-L37",
+      "spec": {
+        "problem": 69,
+        "path": "src/lean4/human_eval/problem_69.lean",
+        "from": 22,
+        "to": 37,
+        "sha256": "aa0c85f6568e3b41031cd1d6305548c3c05aa37fb4507289da6c9c254080b530",
+        "or_subset": false
+      },
+      "alerts": [],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "singleton_search"
+      ]
+    },
+    {
+      "problem": 70,
+      "classification": "benign",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_70.lean#L3-L33",
+      "spec": {
+        "problem": 70,
+        "path": "src/lean4/human_eval/problem_70.lean",
+        "from": 21,
+        "to": 33,
+        "sha256": "ebf8e390ebe7e555380e9452a25ae3f2bc7ab1ddb5882d5ea333a01bffe6011f",
+        "or_subset": false
+      },
+      "alerts": [
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "局部展开 let sorted_lst",
+            "要求成立 i < lst.length ∧ i % 2 = 0",
+            "剩余抽象状态数 1",
+            "i % 2 ≥ 0",
+            "i % 2 ≤ 0",
+            "再要求不成立 0 ≤ i",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "0 ≤ i",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)",
+            "let sorted_lst"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.exists.lambda.and.right.let.and.right.and.left.forall.premise.and.left",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        },
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "局部展开 let sorted_lst",
+            "要求成立 i < lst.length ∧ i % 2 = 1",
+            "剩余抽象状态数 1",
+            "i % 2 ≥ 1",
+            "i % 2 ≤ 1",
+            "再要求不成立 0 ≤ i",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "0 ≤ i",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)",
+            "let sorted_lst"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.exists.lambda.and.right.let.and.right.and.right.forall.premise.and.left",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "nat_lower_bound"
+      ]
+    },
+    {
+      "problem": 72,
+      "classification": "output",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_72.lean#L3-L101",
+      "spec": {
+        "problem": 72,
+        "path": "src/lean4/human_eval/problem_72.lean",
+        "from": 23,
+        "to": 36,
+        "sha256": "f1cff939201450e66efe102731c9b11331403ff69757f193160dfcf572bec112",
+        "or_subset": false
+      },
+      "alerts": [
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "要求成立 (result = true → q.sum ≤ w) ∧ (¬q.Palindrome → ¬result = true) ∧ (¬q.sum ≤ w → ¬result = true)",
+            "剩余抽象状态数 8",
+            "再要求不成立 result = true → q.Palindrome",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "result = true → q.Palindrome",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.lambda.let.exists.lambda.and.right.and.left",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        },
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "要求成立 (¬q.Palindrome → ¬result = true) ∧ (¬q.sum ≤ w → ¬result = true)",
+            "剩余抽象状态数 4",
+            "再要求不成立 result = true → q.sum ≤ w",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "result = true → q.sum ≤ w",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.lambda.let.exists.lambda.and.right.and.right.and.left",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "WillFly.lean",
+      "theorems": [
+        "correctness",
+        "alwaysFalse",
+        "permitted_on_true_case",
+        "different_answer"
+      ]
+    },
+    {
+      "problem": 85,
+      "classification": "direct",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_85.lean#L3-L31",
+      "spec": {
+        "problem": 85,
+        "path": "src/lean4/human_eval/problem_85.lean",
+        "from": 15,
+        "to": 31,
+        "sha256": "1c0f674d23549d04f78e7ed4d02c17e3cc221e9351074650b182398bcc33bfb6",
+        "or_subset": false
+      },
+      "alerts": [
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let spec",
+            "要求成立 implementation lst = result",
+            "剩余抽象状态数 1",
+            "再要求不成立 (fun result =>\n    lst.length = 0 →\n      result = 0 ∧ lst.length > 0 →\n        if lst.length > 1 then\n          result = (if Even lst[1]! then lst[1]! else 0) + implementation (List.drop 2 lst)\n        else result = if Even lst[1]! then lst[1]! else 0)\n  result",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "(fun result =>\n    lst.length = 0 →\n      result = 0 ∧ lst.length > 0 →\n        if lst.length > 1 then\n          result = (if Even lst[1]! then lst[1]! else 0) + implementation (List.drop 2 lst)\n        else result = if Even lst[1]! then lst[1]! else 0)\n  result",
+          "instantiations": [
+            "let spec"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.exists.lambda.and.right",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        },
+        {
+          "assumptions": [
+            "lst.length = 0"
+          ],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "路径前提 lst.length = 0",
+            "要求成立 lst.length > 0",
+            "剩余抽象状态数 0",
+            "再要求不成立 result = 0",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "result = 0",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.exists.lambda.and.right.conclusion.premise.and.left",
+          "reason": "在所列路径前提下，另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        },
+        {
+          "assumptions": [
+            "lst.length = 0"
+          ],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "路径前提 lst.length = 0",
+            "lst 为空列表",
+            "lst.length ≥ 0",
+            "lst.length ≤ 0",
+            "要求前提成立 result = 0 ∧ lst.length > 0",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "result = 0 ∧ lst.length > 0",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)"
+          ],
+          "kind": "vacuous_implication",
+          "path": "body.lambda.lambda.let.exists.lambda.and.right.conclusion.premise",
+          "reason": "在所列路径前提下，蕴含前提不可满足，后件无法影响该蕴含的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "odd_index_arbitrary"
+      ]
+    },
+    {
+      "problem": 109,
+      "classification": "adjacent",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_109.lean#L3-L47",
+      "spec": {
+        "problem": 109,
+        "path": "src/lean4/human_eval/problem_109.lean",
+        "from": 31,
+        "to": 47,
+        "sha256": "7ee8142bd0d2aae2703d36ff4fb2a77a2cd6b94a7c267e6923f04baec3be1d61",
+        "or_subset": false
+      },
+      "alerts": [
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let is_shifted",
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "局部展开 is_shifted(xs := arr, ys := arr_shifted, i := i)",
+            "要求成立 i < arr.length ∧\n  ∀ (j : ℕ), 0 ≤ j ∧ j < arr_shifted.length → arr_shifted[j]! = arr[(j - i) % arr.length]!",
+            "剩余抽象状态数 1",
+            "再要求不成立 0 ≤ i",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "0 ≤ i",
+          "instantiations": [
+            "let is_shifted",
+            "let spec",
+            "spec(result := result)",
+            "is_shifted(xs := arr, ys := arr_shifted, i := i)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.let.exists.lambda.and.right.iff.right.exists.lambda.exists.lambda.and.left.and.right.and.left",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        },
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let is_shifted",
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "局部展开 is_shifted(xs := arr, ys := arr_shifted, i := i)",
+            "要求成立 j < arr_shifted.length",
+            "剩余抽象状态数 1",
+            "再要求不成立 0 ≤ j",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "0 ≤ j",
+          "instantiations": [
+            "let is_shifted",
+            "let spec",
+            "spec(result := result)",
+            "is_shifted(xs := arr, ys := arr_shifted, i := i)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.let.exists.lambda.and.right.iff.right.exists.lambda.exists.lambda.and.left.and.right.and.right.and.right.forall.premise.and.left",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "fake_rotation",
+        "rejects_empty_rotation"
+      ]
+    },
+    {
+      "problem": 110,
+      "classification": "human_inferred_converse",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_110.lean#L3-L51",
+      "spec": {
+        "problem": 110,
+        "path": "src/lean4/human_eval/problem_110.lean",
+        "from": 23,
+        "to": 51,
+        "sha256": "0f61f61e7c07da527b1bd132026d4e7c217196bffd29f393bd24b9614445319b",
+        "or_subset": false
+      },
+      "alerts": [
+        {
+          "assumptions": [
+            "lst1 ≠ []",
+            "lst2 ≠ []"
+          ],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "局部展开 let bool_result",
+            "路径前提 lst1 ≠ []",
+            "路径前提 lst2 ≠ []",
+            "要求成立 (result = \"NO\" →\n    ¬∃ exchange,\n        have lst1_idxs :=\n          List.map\n            (fun x =>\n              match x with\n              | (a, b) => a)\n            exchange;\n        have lst2_idxs :=\n          List.map\n            (fun x =>\n              match x with\n              | (a, b) => b)\n            exchange;\n        (lst1_idxs.all fun i => decide (i < lst1.length)) = true ∧\n          (lst2_idxs.all fun i => decide (i < lst2.length)) = true ∧\n            lst1_idxs.Nodup ∧\n              lst2_idxs.Nodup ∧\n                ∀ i < lst1.length,\n                  (i ∉ lst1_idxs → Even lst1[i]!) ∧\n                    (i ∈ lst1_idxs →\n                      have i_idx := (List.indexesOf i lst1_idxs).head!;\n                      Even lst2[lst2_idxs[i_idx]!]!)) ∧\n  (result ≠ \"YES\" ∧ result ≠ \"NO\" → False)",
+            "剩余抽象状态数 3",
+            "再要求不成立 (∃ exchange,\n    have lst1_idxs :=\n      List.map\n        (fun x =>\n          match x with\n          | (a, b) => a)\n        exchange;\n    have lst2_idxs :=\n      List.map\n        (fun x =>\n          match x with\n          | (a, b) => b)\n        exchange;\n    (lst1_idxs.all fun i => decide (i < lst1.length)) = true ∧\n      (lst2_idxs.all fun i => decide (i < lst2.length)) = true ∧\n        lst1_idxs.Nodup ∧\n          lst2_idxs.Nodup ∧\n            ∀ i < lst1.length,\n              (i ∉ lst1_idxs → Even lst1[i]!) ∧\n                (i ∈ lst1_idxs →\n                  have i_idx := (List.indexesOf i lst1_idxs).head!;\n                  Even lst2[lst2_idxs[i_idx]!]!)) →\n  result = \"YES\"",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "(∃ exchange,\n    have lst1_idxs :=\n      List.map\n        (fun x =>\n          match x with\n          | (a, b) => a)\n        exchange;\n    have lst2_idxs :=\n      List.map\n        (fun x =>\n          match x with\n          | (a, b) => b)\n        exchange;\n    (lst1_idxs.all fun i => decide (i < lst1.length)) = true ∧\n      (lst2_idxs.all fun i => decide (i < lst2.length)) = true ∧\n        lst1_idxs.Nodup ∧\n          lst2_idxs.Nodup ∧\n            ∀ i < lst1.length,\n              (i ∉ lst1_idxs → Even lst1[i]!) ∧\n                (i ∈ lst1_idxs →\n                  have i_idx := (List.indexesOf i lst1_idxs).head!;\n                  Even lst2[lst2_idxs[i_idx]!]!)) →\n  result = \"YES\"",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)",
+            "let bool_result"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.lambda.let.exists.lambda.and.right.conclusion.conclusion.let.and.left",
+          "reason": "在所列路径前提下，另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "exchange_yes"
+      ]
+    },
+    {
+      "problem": 122,
+      "classification": "adjacent",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_122.lean#L3-L37",
+      "spec": {
+        "problem": 122,
+        "path": "src/lean4/human_eval/problem_122.lean",
+        "from": 20,
+        "to": 37,
+        "sha256": "42317bca4c72ae60c540c410566c3f45e1d509c2d7afbd56a25cb952f9a15f20",
+        "or_subset": false
+      },
+      "alerts": [
+        {
+          "assumptions": [
+            "1 ≤ arr.length",
+            "arr.length ≤ 100",
+            "1 ≤ k",
+            "k ≤ arr.length"
+          ],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "路径前提 1 ≤ arr.length",
+            "路径前提 arr.length ≤ 100",
+            "路径前提 1 ≤ k",
+            "路径前提 k ≤ arr.length",
+            "要求成立 i < k",
+            "剩余抽象状态数 1",
+            "arr 为非空列表",
+            "k ≥ 1",
+            "arr.length ≥ 1",
+            "arr.length ≤ 100",
+            "再要求不成立 0 ≤ i",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "0 ≤ i",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.lambda.let.exists.lambda.and.right.conclusion.conclusion.conclusion.conclusion.and.left.premise.forall.premise.and.left",
+          "reason": "在所列路径前提下，另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "no_small_entry",
+        "all_large_impossible"
+      ]
+    },
+    {
+      "problem": 126,
+      "classification": "direct",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_126.lean#L3-L48",
+      "spec": {
+        "problem": 126,
+        "path": "src/lean4/human_eval/problem_126.lean",
+        "from": 31,
+        "to": 48,
+        "sha256": "7e1c7e815b22c8a986e62011015c65691a11ec9324839e4f38e6e9e8ed196629",
+        "or_subset": false
+      },
+      "alerts": [
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let sorted_ascending",
+            "局部展开 let ms",
+            "局部展开 let multiple_duplicates",
+            "局部展开 let spec",
+            "要求成立 impl lst = result",
+            "剩余抽象状态数 1",
+            "再要求不成立 (fun res =>\n    res = true →\n      List.Sorted (fun x1 x2 => x1 ≤ x2) lst ∧ res = true →\n        ((¬∃ i ∈ lst, 2 < Multiset.count i ↑lst) ∧ ∃ i ∈ lst, 2 < Multiset.count i ↑lst) →\n          ¬res = true ∧ ¬List.Sorted (fun x1 x2 => x1 ≤ x2) lst → ¬res = true)\n  result",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "(fun res =>\n    res = true →\n      List.Sorted (fun x1 x2 => x1 ≤ x2) lst ∧ res = true →\n        ((¬∃ i ∈ lst, 2 < Multiset.count i ↑lst) ∧ ∃ i ∈ lst, 2 < Multiset.count i ↑lst) →\n          ¬res = true ∧ ¬List.Sorted (fun x1 x2 => x1 ≤ x2) lst → ¬res = true)\n  result",
+          "instantiations": [
+            "let sorted_ascending",
+            "let ms",
+            "let multiple_duplicates",
+            "let spec"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.let.let.let.exists.lambda.and.right",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        },
+        {
+          "assumptions": [
+            "result = true"
+          ],
+          "evidence": [
+            "局部展开 let sorted_ascending",
+            "局部展开 let ms",
+            "局部展开 let multiple_duplicates",
+            "局部展开 let spec",
+            "局部展开 spec(res := result)",
+            "路径前提 result = true",
+            "要求成立 List.Sorted (fun x1 x2 => x1 ≤ x2) lst",
+            "剩余抽象状态数 1",
+            "再要求不成立 result = true",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "result = true",
+          "instantiations": [
+            "let sorted_ascending",
+            "let ms",
+            "let multiple_duplicates",
+            "let spec",
+            "spec(res := result)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.let.let.let.exists.lambda.and.right.conclusion.premise.and.right",
+          "reason": "在所列路径前提下，另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        },
+        {
+          "assumptions": [
+            "result = true",
+            "List.Sorted (fun x1 x2 => x1 ≤ x2) lst ∧ result = true"
+          ],
+          "evidence": [
+            "局部展开 let sorted_ascending",
+            "局部展开 let ms",
+            "局部展开 let multiple_duplicates",
+            "局部展开 let spec",
+            "局部展开 spec(res := result)",
+            "路径前提 result = true",
+            "路径前提 List.Sorted (fun x1 x2 => x1 ≤ x2) lst ∧ result = true",
+            "要求前提成立 (¬∃ i ∈ lst, 2 < Multiset.count i ↑lst) ∧ ∃ i ∈ lst, 2 < Multiset.count i ↑lst",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "(¬∃ i ∈ lst, 2 < Multiset.count i ↑lst) ∧ ∃ i ∈ lst, 2 < Multiset.count i ↑lst",
+          "instantiations": [
+            "let sorted_ascending",
+            "let ms",
+            "let multiple_duplicates",
+            "let spec",
+            "spec(res := result)"
+          ],
+          "kind": "vacuous_implication",
+          "path": "body.lambda.lambda.let.let.let.let.exists.lambda.and.right.conclusion.conclusion.premise",
+          "reason": "在所列路径前提下，蕴含前提不可满足，后件无法影响该蕴含的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "sorted_arbitrary"
+      ]
+    },
+    {
+      "problem": 134,
+      "classification": "adjacent",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_134.lean#L3-L39",
+      "spec": {
+        "problem": 134,
+        "path": "src/lean4/human_eval/problem_134.lean",
+        "from": 24,
+        "to": 39,
+        "sha256": "1f8fac9bf14c8787d6ba2c7c46493d57e63096b37b5fdfe7e209f23a8a792401",
+        "or_subset": false
+      },
+      "alerts": [
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "局部展开 let words",
+            "局部展开 let diff",
+            "要求成立 (last_word.get 0).toLower.toNat - 'a'.toNat ≤ 25",
+            "剩余抽象状态数 1",
+            "(last_word.get 0).toLower.toNat - 'a'.toNat ≥ 0",
+            "(last_word.get 0).toLower.toNat - 'a'.toNat ≤ 25",
+            "再要求不成立 0 ≤ (last_word.get 0).toLower.toNat - 'a'.toNat",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "0 ≤ (last_word.get 0).toLower.toNat - 'a'.toNat",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)",
+            "let words",
+            "let diff"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.exists.lambda.and.right.let.arg[3].lambda.iff.right.and.right.let.and.left",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "punctuation_accepted",
+        "punctuation_correct_rejected",
+        "digit_accepted"
+      ]
+    },
+    {
+      "problem": 159,
+      "classification": "output",
+      "origin": "https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_159.lean#L3-L54",
+      "spec": {
+        "problem": 159,
+        "path": "src/lean4/human_eval/problem_159.lean",
+        "from": 38,
+        "to": 54,
+        "sha256": "f6f3692b7aca1978b4a41838fdf224d97540a35261e859993c42860a0e163959",
+        "or_subset": false
+      },
+      "alerts": [],
+      "proof": "ManualReview.lean",
+      "theorems": [
+        "carrots_witness"
+      ]
+    }
+  ]
+}

@@ -7,3 +7,7 @@ __pycache__/
 sa-output/
 experiments/runs/
 tmp*/
+
+# Optional public experiment inputs
+/clever.zip
+/verina.zip

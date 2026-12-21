@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from .analyze import valid_name
+from .lean_env import valid_name
 
 ROOT = Path(__file__).resolve().parent
 STATUSES = {"valid", "falsified", "unknown", "error", "not_run"}
@@ -78,15 +78,23 @@ def summarize(target: dict, goals, results, canonical_declaration: str | None = 
             raise ValueError("invalid result status")
         status = result["status"]
         source = result.get("result_source")
-        if status in {"valid", "falsified"} and source not in {"backend", "concrete_testing"}:
+        if status in {"valid", "falsified"} and source not in {"backend", "finite_smt", "concrete_testing"}:
             raise ValueError("decisive result is missing its evidence source")
         if source == "backend" and result.get("backend_status") != status:
             raise ValueError("backend status disagrees with result")
+        if source == "finite_smt":
+            finite = result.get("finite_smt")
+            if (result.get("backend_status") not in {"unknown", "error"}
+                    or status not in {"valid", "falsified"} or not isinstance(finite, dict)
+                    or finite.get("status") != status or type(finite.get("rows")) is not int
+                    or not 1 <= finite["rows"] <= 1024 or not all(finite.get(k) for k in ("table", "query", "log"))
+                    or (status == "falsified") != bool(finite.get("witness"))):
+                raise ValueError("missing or inconsistent finite SMT evidence")
         if source == "concrete_testing":
             testing = result.get("testing")
             if status != "falsified" or not isinstance(testing, dict) or testing.get("status") != "counterexample_found" or not isinstance(testing.get("witness"), dict):
                 raise ValueError("concrete result is missing its counterexample")
-        for field in ("goal", "comparison", "defining_module", "binders"):
+        for field in ("goal", "comparison", "comparison_mode", "parameter_count", "defining_module", "binders"):
             if result.get(field) != expected[key].get(field):
                 raise ValueError(f"result {field} does not match the generated goal")
         found[key] = result
@@ -103,10 +111,12 @@ def summarize(target: dict, goals, results, canonical_declaration: str | None = 
             raise ValueError("invalid parameter metadata")
         name = binders[index].get("name") if index is not None else None
         summaries.append({"kind": key[0], "parameter_index": index, "parameter_name": name,
+                          "parameter_role": binders[index].get("role") if index is not None else None,
+                          "comparison_mode": item.get("comparison_mode"),
                           "status": item["status"], "result_source": item.get("result_source"),
                           "backend_status": item.get("backend_status"), "reason": item.get("reason"),
                           "comparison": item.get("comparison"), "testing": item.get("testing"),
-                          "log": item.get("log")})
+                          "finite_smt": item.get("finite_smt"), "log": item.get("log")})
     return summaries
 
 
@@ -126,6 +136,7 @@ def add_analysis_options(p):
     p.add_argument("--jobs", type=int, default=1)
     p.add_argument("--test-budget", type=int, default=32)
     p.add_argument("--test-timeout", type=int, default=30)
+    p.add_argument("--comparison-mode", choices=("semantic", "strict"), default="semantic")
     p.add_argument("--no-preprocess", action="store_true")
     p.add_argument("--no-test-fallback", action="store_true")
 
@@ -162,6 +173,7 @@ def run_batch(args, targets, out, *, env=None) -> int:
         case_dir = out / label
         cmd = [sys.executable, str(ROOT / "analyze.py"), "--lean", args.lean, "--project", args.project,
                "--module", target["module"], "--decl", target["declaration"], "--out", str(case_dir),
+               "--comparison-mode", args.comparison_mode,
                "--timeout", str(args.timeout), "--lake-timeout", str(args.lake_timeout),
                "--test-budget", str(args.test_budget), "--test-timeout", str(args.test_timeout)]
         for flag, value in (("--source-root", args.source_root), ("--lake", args.lake),
@@ -216,6 +228,7 @@ def run_batch(args, targets, out, *, env=None) -> int:
                   "blaster_path": args.blaster_path, "z3": args.z3, "jobs": args.jobs,
                   "timeout": args.timeout, "lake_timeout": args.lake_timeout, "case_timeout": args.case_timeout,
                   "test_budget": args.test_budget, "test_timeout": args.test_timeout,
+                  "comparison_mode": args.comparison_mode,
                   "no_preprocess": args.no_preprocess, "test_fallback": not args.no_test_fallback},
               "case_counts": {x: case_counts[x] for x in ("complete", "unresolved", "failed")},
               "goal_counts": {x: goal_counts[x] for x in ("valid", "falsified", "unknown", "error", "not_run")},

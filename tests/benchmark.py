@@ -45,6 +45,7 @@ def compare_case(case: dict, results: list[dict]) -> list[dict]:
                         "result_source": result.get("result_source"),
                         "backend_status": result.get("backend_status", result["status"]),
                         "testing": result.get("testing"),
+                        "finite_smt": result.get("finite_smt"),
                         "log": result.get("log"), "reason": result.get("reason")})
     return records
 

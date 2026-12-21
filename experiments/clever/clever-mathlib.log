@@ -1,0 +1,50 @@
+Selected: 37
+Skipped C1 (elaboration): Unknown identifier `count_paren_groups`
+Skipped C64 (elaboration): Invalid field `toString`: The environment does not contain `String.toString`
+Skipped C83 (elaboration): Invalid field `ncard`: The environment does not contain `Function.ncard`
+Skipped C84 (elaboration): Unknown constant `Nat.ofDigits`
+Skipped C91 (elaboration): Invalid field `toString`: The environment does not contain `String.toString`
+Skipped C97 (elaboration): unexpected token '|'; expected term
+Skipped C101 (elaboration): Invalid field `toString`: The environment does not contain `String.toString`
+Skipped C102 (elaboration): failed to synthesize
+Skipped C116 (elaboration): Unknown constant `Nat.digits`
+Skipped C125 (elaboration): Unknown identifier `abs`
+Skipped C129 (elaboration): Invalid field `containsSubstr`: The environment does not contain `String.containsSubstr`
+Skipped C132 (elaboration): Unknown identifier `count_max_paren_depth`
+Skipped C140 (elaboration): Invalid field `toString`: The environment does not contain `String.toString`
+Skipped C151 (elaboration): failed to synthesize
+C5.problem_spec: 0 redundant alternative(s)
+C11.problem_spec: 0 redundant alternative(s)
+Redundant right alternative. Remaining condition: result = none ↔ strings.length = 0
+Removed: ∃ longest,
+  result = some longest ∧
+    longest ∈ strings ∧
+      ∀ s ∈ strings,
+        s.length ≤ longest.length →
+          ∃ i < strings.length, strings[i]! = longest ∧ ∀ j < i, strings[j]!.length < longest.length
+Abstract states: alternative true = 1, also requiring the other false = 0
+Fact: strings is nonempty
+Fact: result is some
+C12.problem_spec: 1 redundant alternative(s)
+C36.problem_spec: 0 redundant alternative(s)
+C50.problem_spec: 0 redundant alternative(s)
+C56.problem_spec: 0 redundant alternative(s)
+C61.problem_spec: 0 redundant alternative(s)
+C68.problem_spec: 0 redundant alternative(s)
+C74.problem_spec: 0 redundant alternative(s)
+C98.problem_spec: 0 redundant alternative(s)
+C111.problem_spec: 0 redundant alternative(s)
+C115.problem_spec: 0 redundant alternative(s)
+C117.problem_spec: 0 redundant alternative(s)
+C119.problem_spec: 0 redundant alternative(s)
+C127.problem_spec: 0 redundant alternative(s)
+C135.problem_spec: 0 redundant alternative(s)
+C141.problem_spec: 0 redundant alternative(s)
+C145.problem_spec: 0 redundant alternative(s)
+C148.problem_spec: 0 redundant alternative(s)
+C149.problem_spec: 0 redundant alternative(s)
+C150.problem_spec: 0 redundant alternative(s)
+C157.problem_spec: 0 redundant alternative(s)
+C161.problem_spec: 0 redundant alternative(s)
+
+Analyzed: 23 Findings: {12: 1}

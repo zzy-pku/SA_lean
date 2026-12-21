@@ -1,0 +1,24 @@
+'ManualReview.nat_lower_bound' does not depend on any axioms
+'ManualReview.longest_content_unused' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ManualReview.area_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ManualReview.zero_area_always_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ManualReview.odd_index_arbitrary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ManualReview.sorted_arbitrary' depends on axioms: [propext, Quot.sound]
+'ManualReview.exchange_yes' does not depend on any axioms
+'ManualReview.base_illegal_symbol' depends on axioms: [propext, Quot.sound]
+'ManualReview.punctuation_accepted' depends on axioms: [propext, Quot.sound]
+'ManualReview.punctuation_correct_rejected' depends on axioms: [propext, Quot.sound]
+'ManualReview.fake_rotation' depends on axioms: [propext, Quot.sound]
+'ManualReview.no_small_entry' depends on axioms: [propext, Quot.sound]
+'ManualReview.singleton_witness' does not depend on any axioms
+'ManualReview.max_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ManualReview.singleton_intersperse' does not depend on any axioms
+'ManualReview.pluck_witness' depends on axioms: [propext, Quot.sound]
+'ManualReview.singleton_search' depends on axioms: [propext, Quot.sound]
+'ManualReview.carrots_witness' does not depend on any axioms
+'ManualReview.reversed_filter' depends on axioms: [propext, Quot.sound]
+'ManualReview.base_empty' depends on axioms: [propext]
+'ManualReview.singleton_official' does not depend on any axioms
+'ManualReview.rejects_empty_rotation' depends on axioms: [propext]
+'ManualReview.all_large_impossible' depends on axioms: [propext, Quot.sound]
+'ManualReview.digit_accepted' depends on axioms: [propext, Quot.sound]

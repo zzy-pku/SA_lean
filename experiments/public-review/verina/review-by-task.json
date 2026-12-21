@@ -1,0 +1,1514 @@
+[
+  {
+    "id": "A1",
+    "function": "FindSingleNumber",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_1/task.lean",
+    "input_rows": 5,
+    "unexpected": 13,
+    "status": "matched"
+  },
+  {
+    "id": "A2",
+    "function": "LongestCommonSubsequence",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_2/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "A3",
+    "function": "LongestCommonSubsequence",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_3/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "A4",
+    "function": "LongestIncreasingSubsequence",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_4/task.lean",
+    "input_rows": 6,
+    "unexpected": 13,
+    "status": "matched"
+  },
+  {
+    "id": "A5",
+    "function": "addTwoNumbers",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_5/task.lean",
+    "input_rows": 4,
+    "unexpected": 6,
+    "status": "matched"
+  },
+  {
+    "id": "A6",
+    "function": "allVowels",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_6/task.lean",
+    "input_rows": 6,
+    "unexpected": 6,
+    "status": "matched"
+  },
+  {
+    "id": "A7",
+    "function": "binaryToDecimal",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_7/task.lean",
+    "input_rows": 6,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "A8",
+    "function": "canCompleteCircuit",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_8/task.lean",
+    "input_rows": 7,
+    "unexpected": 34,
+    "status": "matched"
+  },
+  {
+    "id": "A9",
+    "function": "countSumDivisibleBy",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_9/task.lean",
+    "input_rows": 5,
+    "unexpected": 8,
+    "status": "matched"
+  },
+  {
+    "id": "A10",
+    "function": "findExponents",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_10/task.lean",
+    "input_rows": 6,
+    "unexpected": 12,
+    "status": "excluded"
+  },
+  {
+    "id": "A11",
+    "function": "findMajorityElement",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_11/task.lean",
+    "input_rows": 7,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "A12",
+    "function": "firstDuplicate",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_12/task.lean",
+    "input_rows": 8,
+    "unexpected": 17,
+    "status": "matched"
+  },
+  {
+    "id": "A13",
+    "function": "hasChordIntersection",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_13/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "A14",
+    "function": "ifPowerOfFour",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_14/task.lean",
+    "input_rows": 13,
+    "unexpected": 13,
+    "status": "matched"
+  },
+  {
+    "id": "A15",
+    "function": "increasingTriplet",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_15/task.lean",
+    "input_rows": 7,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "A16",
+    "function": "insertionSort",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_16/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "A17",
+    "function": "insertionSort",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_17/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "A18",
+    "function": "isArmstrong",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_18/task.lean",
+    "input_rows": 6,
+    "unexpected": 6,
+    "status": "matched"
+  },
+  {
+    "id": "A19",
+    "function": "isCleanPalindrome",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_19/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "A20",
+    "function": "isItEight",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_20/task.lean",
+    "input_rows": 10,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "A21",
+    "function": "isPalindrome",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_21/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "A22",
+    "function": "isPeakValley",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_22/task.lean",
+    "input_rows": 6,
+    "unexpected": 6,
+    "status": "matched"
+  },
+  {
+    "id": "A23",
+    "function": "isPowerOfTwo",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_23/task.lean",
+    "input_rows": 7,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "A24",
+    "function": "lengthOfLIS",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_24/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "A25",
+    "function": "lengthOfLIS",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_25/task.lean",
+    "input_rows": 9,
+    "unexpected": 22,
+    "status": "matched"
+  },
+  {
+    "id": "A26",
+    "function": "letterCombinations",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_26/task.lean",
+    "input_rows": 7,
+    "unexpected": 20,
+    "status": "matched"
+  },
+  {
+    "id": "A27",
+    "function": "longestCommonSubsequence",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_27/task.lean",
+    "input_rows": 5,
+    "unexpected": 14,
+    "status": "matched"
+  },
+  {
+    "id": "A28",
+    "function": "longestConsecutive",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_28/task.lean",
+    "input_rows": 5,
+    "unexpected": 6,
+    "status": "matched"
+  },
+  {
+    "id": "A29",
+    "function": "longestGoodSubarray",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_29/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "A30",
+    "function": "longestIncreasingStreak",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_30/task.lean",
+    "input_rows": 6,
+    "unexpected": 9,
+    "status": "matched"
+  },
+  {
+    "id": "A31",
+    "function": "longestIncreasingSubseqLength",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_31/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "A32",
+    "function": "longestIncreasingSubsequence",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_32/task.lean",
+    "input_rows": 8,
+    "unexpected": 22,
+    "status": "matched"
+  },
+  {
+    "id": "A33",
+    "function": "longestIncreasingSubsequence",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_33/task.lean",
+    "input_rows": 5,
+    "unexpected": 8,
+    "status": "matched"
+  },
+  {
+    "id": "A34",
+    "function": "longestIncreasingSubsequence",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_34/task.lean",
+    "input_rows": 5,
+    "unexpected": 9,
+    "status": "matched"
+  },
+  {
+    "id": "A35",
+    "function": "majorityElement",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_35/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "A36",
+    "function": "majorityElement",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_36/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "A37",
+    "function": "majorityElement",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_37/task.lean",
+    "input_rows": 10,
+    "unexpected": 16,
+    "status": "matched"
+  },
+  {
+    "id": "A38",
+    "function": "maxCoverageAfterRemovingOne",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_38/task.lean",
+    "input_rows": 5,
+    "unexpected": 9,
+    "status": "matched"
+  },
+  {
+    "id": "A39",
+    "function": "maxOfList",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_39/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "A40",
+    "function": "maxOfList",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_40/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "A41",
+    "function": "maxOfThree",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_41/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "A42",
+    "function": "maxProfit",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_42/task.lean",
+    "input_rows": 5,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "A43",
+    "function": "maxStrength",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_43/task.lean",
+    "input_rows": 5,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "A44",
+    "function": "maxSubarraySumDivisibleByK",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_44/task.lean",
+    "input_rows": 8,
+    "unexpected": 24,
+    "status": "matched"
+  },
+  {
+    "id": "A45",
+    "function": "maxSubarraySum",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_45/task.lean",
+    "input_rows": 5,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "A46",
+    "function": "maxSubarraySum",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_46/task.lean",
+    "input_rows": 8,
+    "unexpected": 20,
+    "status": "matched"
+  },
+  {
+    "id": "A47",
+    "function": "mergeIntervals",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_47/task.lean",
+    "input_rows": 7,
+    "unexpected": 8,
+    "status": "matched"
+  },
+  {
+    "id": "A48",
+    "function": "mergeSort",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_48/task.lean",
+    "input_rows": 8,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "A49",
+    "function": "mergeSortedLists",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_49/task.lean",
+    "input_rows": 5,
+    "unexpected": 13,
+    "status": "matched"
+  },
+  {
+    "id": "A50",
+    "function": "mergeSorted",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_50/task.lean",
+    "input_rows": 8,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "A51",
+    "function": "mergeSorted",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_51/task.lean",
+    "input_rows": 5,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "A52",
+    "function": "minOperations",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_52/task.lean",
+    "input_rows": 8,
+    "unexpected": 24,
+    "status": "matched"
+  },
+  {
+    "id": "A53",
+    "function": "minimumRightShifts",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_53/task.lean",
+    "input_rows": 8,
+    "unexpected": 22,
+    "status": "matched"
+  },
+  {
+    "id": "A54",
+    "function": "missingNumber",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_54/task.lean",
+    "input_rows": 5,
+    "unexpected": 9,
+    "status": "matched"
+  },
+  {
+    "id": "A55",
+    "function": "mostFrequent",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_55/task.lean",
+    "input_rows": 5,
+    "unexpected": 8,
+    "status": "matched"
+  },
+  {
+    "id": "A56",
+    "function": "moveZeroes",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_56/task.lean",
+    "input_rows": 9,
+    "unexpected": 13,
+    "status": "matched"
+  },
+  {
+    "id": "A57",
+    "function": "nextGreaterElement",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_57/task.lean",
+    "input_rows": 7,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "A58",
+    "function": "nthUglyNumber",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_58/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "A59",
+    "function": "palindromeIgnoreNonAlnum",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_59/task.lean",
+    "input_rows": 6,
+    "unexpected": 6,
+    "status": "matched"
+  },
+  {
+    "id": "A60",
+    "function": "partitionEvensOdds",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_60/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "A61",
+    "function": "productExceptSelf",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_61/task.lean",
+    "input_rows": 5,
+    "unexpected": 9,
+    "status": "matched"
+  },
+  {
+    "id": "A62",
+    "function": "rain",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_62/task.lean",
+    "input_rows": 6,
+    "unexpected": 17,
+    "status": "matched"
+  },
+  {
+    "id": "A63",
+    "function": "removeDuplicates",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_63/task.lean",
+    "input_rows": 11,
+    "unexpected": 19,
+    "status": "matched"
+  },
+  {
+    "id": "A64",
+    "function": "removeElement",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_64/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "A65",
+    "function": "reverseString",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_65/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "A66",
+    "function": "reverseWords",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_66/task.lean",
+    "input_rows": 5,
+    "unexpected": 9,
+    "status": "matched"
+  },
+  {
+    "id": "A67",
+    "function": "runLengthEncode",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_67/task.lean",
+    "input_rows": 5,
+    "unexpected": 6,
+    "status": "matched"
+  },
+  {
+    "id": "A68",
+    "function": "runLengthEncoder",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_68/task.lean",
+    "input_rows": 9,
+    "unexpected": 26,
+    "status": "matched"
+  },
+  {
+    "id": "A69",
+    "function": "searchInsert",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_69/task.lean",
+    "input_rows": 7,
+    "unexpected": 14,
+    "status": "matched"
+  },
+  {
+    "id": "A70",
+    "function": "semiOrderedPermutation",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_70/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "A71",
+    "function": "shortestBeautifulSubstring",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_71/task.lean",
+    "input_rows": 9,
+    "unexpected": 27,
+    "status": "matched"
+  },
+  {
+    "id": "A72",
+    "function": "singleDigitPrimeFactor",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_72/task.lean",
+    "input_rows": 7,
+    "unexpected": 21,
+    "status": "matched"
+  },
+  {
+    "id": "A73",
+    "function": "smallestMissing",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_73/task.lean",
+    "input_rows": 5,
+    "unexpected": 21,
+    "status": "matched"
+  },
+  {
+    "id": "A74",
+    "function": "solution",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_74/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "A75",
+    "function": "task_code",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_75/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "A76",
+    "function": "topKFrequent",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_76/task.lean",
+    "input_rows": 5,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "A77",
+    "function": "trapRainWater",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_77/task.lean",
+    "input_rows": 6,
+    "unexpected": 8,
+    "status": "matched"
+  },
+  {
+    "id": "A78",
+    "function": "twoSum",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_78/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "A79",
+    "function": "twoSum",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_79/task.lean",
+    "input_rows": 5,
+    "unexpected": 9,
+    "status": "matched"
+  },
+  {
+    "id": "A80",
+    "function": "twoSum",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_80/task.lean",
+    "input_rows": 5,
+    "unexpected": 13,
+    "status": "matched"
+  },
+  {
+    "id": "A81",
+    "function": "uniqueSorted",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_advanced_81/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B1",
+    "function": "hasOppositeSign",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_1/task.lean",
+    "input_rows": 11,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B2",
+    "function": "findSmallest",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_2/task.lean",
+    "input_rows": 8,
+    "unexpected": 20,
+    "status": "matched"
+  },
+  {
+    "id": "B3",
+    "function": "isDivisibleBy11",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_3/task.lean",
+    "input_rows": 12,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "B4",
+    "function": "kthElement",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_4/task.lean",
+    "input_rows": 10,
+    "unexpected": 23,
+    "status": "matched"
+  },
+  {
+    "id": "B5",
+    "function": "multiply",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_5/task.lean",
+    "input_rows": 7,
+    "unexpected": 21,
+    "status": "matched"
+  },
+  {
+    "id": "B6",
+    "function": "minOfThree",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_6/task.lean",
+    "input_rows": 9,
+    "unexpected": 26,
+    "status": "matched"
+  },
+  {
+    "id": "B7",
+    "function": "sumOfSquaresOfFirstNOddNumbers",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_7/task.lean",
+    "input_rows": 7,
+    "unexpected": 20,
+    "status": "matched"
+  },
+  {
+    "id": "B8",
+    "function": "myMin",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_8/task.lean",
+    "input_rows": 8,
+    "unexpected": 24,
+    "status": "matched"
+  },
+  {
+    "id": "B9",
+    "function": "hasCommonElement",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_9/task.lean",
+    "input_rows": 8,
+    "unexpected": 8,
+    "status": "matched"
+  },
+  {
+    "id": "B10",
+    "function": "isGreater",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_10/task.lean",
+    "input_rows": 7,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "B11",
+    "function": "lastDigit",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_11/task.lean",
+    "input_rows": 8,
+    "unexpected": 24,
+    "status": "matched"
+  },
+  {
+    "id": "B12",
+    "function": "cubeSurfaceArea",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_12/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B13",
+    "function": "cubeElements",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_13/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B14",
+    "function": "containsZ",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_14/task.lean",
+    "input_rows": 9,
+    "unexpected": 9,
+    "status": "matched"
+  },
+  {
+    "id": "B15",
+    "function": "containsConsecutiveNumbers",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_15/task.lean",
+    "input_rows": 8,
+    "unexpected": 8,
+    "status": "matched"
+  },
+  {
+    "id": "B16",
+    "function": "replaceChars",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_16/task.lean",
+    "input_rows": 7,
+    "unexpected": 20,
+    "status": "matched"
+  },
+  {
+    "id": "B17",
+    "function": "toLowercase",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_17/task.lean",
+    "input_rows": 6,
+    "unexpected": 17,
+    "status": "matched"
+  },
+  {
+    "id": "B18",
+    "function": "sumOfDigits",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_18/task.lean",
+    "input_rows": 6,
+    "unexpected": 18,
+    "status": "matched"
+  },
+  {
+    "id": "B19",
+    "function": "isSorted",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_19/task.lean",
+    "input_rows": 7,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "B20",
+    "function": "uniqueProduct",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_20/task.lean",
+    "input_rows": 7,
+    "unexpected": 21,
+    "status": "matched"
+  },
+  {
+    "id": "B21",
+    "function": "isSublist",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_21/task.lean",
+    "input_rows": 8,
+    "unexpected": 8,
+    "status": "matched"
+  },
+  {
+    "id": "B22",
+    "function": "dissimilarElements",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_22/task.lean",
+    "input_rows": 8,
+    "unexpected": 23,
+    "status": "matched"
+  },
+  {
+    "id": "B23",
+    "function": "differenceMinMax",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_23/task.lean",
+    "input_rows": 6,
+    "unexpected": 18,
+    "status": "matched"
+  },
+  {
+    "id": "B24",
+    "function": "firstEvenOddDifference",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_24/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B25",
+    "function": "sumAndAverage",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_25/task.lean",
+    "input_rows": 4,
+    "unexpected": 8,
+    "status": "excluded"
+  },
+  {
+    "id": "B26",
+    "function": "isEven",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_26/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "B27",
+    "function": "findFirstRepeatedChar",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_27/task.lean",
+    "input_rows": 6,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B28",
+    "function": "isPrime",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_28/task.lean",
+    "input_rows": 8,
+    "unexpected": 8,
+    "status": "matched"
+  },
+  {
+    "id": "B29",
+    "function": "removeElement",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_29/task.lean",
+    "input_rows": 4,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B30",
+    "function": "elementWiseModulo",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_30/task.lean",
+    "input_rows": 3,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "B31",
+    "function": "toUppercase",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_31/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B32",
+    "function": "swapFirstAndLast",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_32/task.lean",
+    "input_rows": 4,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "B33",
+    "function": "smallestMissingNumber",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_33/task.lean",
+    "input_rows": 5,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "B34",
+    "function": "findEvenNumbers",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_34/task.lean",
+    "input_rows": 6,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "B35",
+    "function": "MoveZeroesToEnd",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_35/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "B36",
+    "function": "replaceWithColon",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_36/task.lean",
+    "input_rows": 4,
+    "unexpected": 9,
+    "status": "matched"
+  },
+  {
+    "id": "B37",
+    "function": "findFirstOccurrence",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_37/task.lean",
+    "input_rows": 6,
+    "unexpected": 17,
+    "status": "matched"
+  },
+  {
+    "id": "B38",
+    "function": "allCharactersSame",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_38/task.lean",
+    "input_rows": 6,
+    "unexpected": 6,
+    "status": "matched"
+  },
+  {
+    "id": "B39",
+    "function": "rotateRight",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_39/task.lean",
+    "input_rows": 4,
+    "unexpected": 8,
+    "status": "matched"
+  },
+  {
+    "id": "B40",
+    "function": "secondSmallest",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_40/task.lean",
+    "input_rows": 6,
+    "unexpected": 19,
+    "status": "matched"
+  },
+  {
+    "id": "B41",
+    "function": "hasOnlyOneDistinctElement",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_41/task.lean",
+    "input_rows": 6,
+    "unexpected": 6,
+    "status": "matched"
+  },
+  {
+    "id": "B42",
+    "function": "countDigits",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_42/task.lean",
+    "input_rows": 7,
+    "unexpected": 21,
+    "status": "matched"
+  },
+  {
+    "id": "B43",
+    "function": "sumOfFourthPowerOfOddNumbers",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_43/task.lean",
+    "input_rows": 6,
+    "unexpected": 17,
+    "status": "matched"
+  },
+  {
+    "id": "B44",
+    "function": "isOddAtIndexOdd",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_44/task.lean",
+    "input_rows": 7,
+    "unexpected": 7,
+    "status": "matched"
+  },
+  {
+    "id": "B45",
+    "function": "findProduct",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_45/task.lean",
+    "input_rows": 3,
+    "unexpected": 9,
+    "status": "matched"
+  },
+  {
+    "id": "B46",
+    "function": "lastPosition",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_46/task.lean",
+    "input_rows": 7,
+    "unexpected": 20,
+    "status": "matched"
+  },
+  {
+    "id": "B47",
+    "function": "arraySum",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_47/task.lean",
+    "input_rows": 4,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "B48",
+    "function": "isPerfectSquare",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_48/task.lean",
+    "input_rows": 10,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "B49",
+    "function": "findFirstOdd",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_49/task.lean",
+    "input_rows": 6,
+    "unexpected": 14,
+    "status": "matched"
+  },
+  {
+    "id": "B50",
+    "function": "Abs",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_50/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B51",
+    "function": "BinarySearch",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_51/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B52",
+    "function": "BubbleSort",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_52/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B53",
+    "function": "CalSum",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_53/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B54",
+    "function": "CanyonSearch",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_54/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B55",
+    "function": "Compare",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_55/task.lean",
+    "input_rows": 2,
+    "unexpected": 2,
+    "status": "matched"
+  },
+  {
+    "id": "B56",
+    "function": "copy",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_56/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B57",
+    "function": "CountLessThan",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_57/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B58",
+    "function": "double_array_elements",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_58/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B59",
+    "function": "DoubleQuadruple",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_59/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B60",
+    "function": "FindEvenNumbers",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_60/task.lean",
+    "input_rows": 7,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B61",
+    "function": "allDigits",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_61/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "B62",
+    "function": "Find",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_62/task.lean",
+    "input_rows": 5,
+    "unexpected": 14,
+    "status": "matched"
+  },
+  {
+    "id": "B63",
+    "function": "has_close_elements",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_63/task.lean",
+    "input_rows": 5,
+    "unexpected": 0,
+    "status": "excluded"
+  },
+  {
+    "id": "B64",
+    "function": "insert",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_64/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B65",
+    "function": "SquareRoot",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_65/task.lean",
+    "input_rows": 5,
+    "unexpected": 13,
+    "status": "matched"
+  },
+  {
+    "id": "B66",
+    "function": "ComputeIsEven",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_66/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "B67",
+    "function": "IsPalindrome",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_67/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "B68",
+    "function": "LinearSearch",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_68/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B69",
+    "function": "LinearSearch",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_69/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B70",
+    "function": "LinearSearch3",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_70/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B71",
+    "function": "LongestCommonPrefix",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_71/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B72",
+    "function": "append",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_72/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B73",
+    "function": "Match",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_73/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "B74",
+    "function": "maxArray",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_74/task.lean",
+    "input_rows": 5,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "B75",
+    "function": "minArray",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_75/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B76",
+    "function": "myMin",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_76/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "B77",
+    "function": "modify_array_element",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_77/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B78",
+    "function": "MultipleReturns",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_78/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B79",
+    "function": "onlineMax",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_79/task.lean",
+    "input_rows": 7,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B80",
+    "function": "only_once",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_80/task.lean",
+    "input_rows": 5,
+    "unexpected": 5,
+    "status": "matched"
+  },
+  {
+    "id": "B81",
+    "function": "DivisionFunction",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_81/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B82",
+    "function": "remove_front",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_82/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B83",
+    "function": "concat",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_83/task.lean",
+    "input_rows": 5,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "B84",
+    "function": "replace",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_84/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B85",
+    "function": "reverse",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_85/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B86",
+    "function": "rotate",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_86/task.lean",
+    "input_rows": 6,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "B87",
+    "function": "SelectionSort",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_87/task.lean",
+    "input_rows": 5,
+    "unexpected": 12,
+    "status": "matched"
+  },
+  {
+    "id": "B88",
+    "function": "ToArray",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_88/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B89",
+    "function": "SetToSeq",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_89/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B90",
+    "function": "SlopeSearch",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_90/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B91",
+    "function": "Swap",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_91/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "B92",
+    "function": "SwapArithmetic",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_92/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B93",
+    "function": "SwapBitvectors",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_93/task.lean",
+    "input_rows": 5,
+    "unexpected": 14,
+    "status": "matched"
+  },
+  {
+    "id": "B94",
+    "function": "iter_copy",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_94/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B95",
+    "function": "swap",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_95/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B96",
+    "function": "SwapSimultaneous",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_96/task.lean",
+    "input_rows": 5,
+    "unexpected": 10,
+    "status": "matched"
+  },
+  {
+    "id": "B97",
+    "function": "TestArrayElements",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_97/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B98",
+    "function": "Triple",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_98/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B99",
+    "function": "Triple",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_99/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B100",
+    "function": "Triple",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_100/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B101",
+    "function": "Triple",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_101/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B102",
+    "function": "twoSum",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_102/task.lean",
+    "input_rows": 7,
+    "unexpected": 14,
+    "status": "matched"
+  },
+  {
+    "id": "B103",
+    "function": "UpdateElements",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_103/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B104",
+    "function": "update_map",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_104/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "excluded"
+  },
+  {
+    "id": "B105",
+    "function": "arrayProduct",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_105/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B106",
+    "function": "arraySum",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_106/task.lean",
+    "input_rows": 5,
+    "unexpected": 11,
+    "status": "matched"
+  },
+  {
+    "id": "B107",
+    "function": "ComputeAvg",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_107/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  },
+  {
+    "id": "B108",
+    "function": "below_zero",
+    "source": "https://github.com/sunblaze-ucb/verina/blob/66b3ce5014edafb20cb26b87c681e7f31847249f/datasets/verina/verina_basic_108/task.lean",
+    "input_rows": 5,
+    "unexpected": 15,
+    "status": "matched"
+  }
+]

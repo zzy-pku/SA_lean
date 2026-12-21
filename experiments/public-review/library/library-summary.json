@@ -1,0 +1,134 @@
+{
+  "lean": "797c613eb9b6d4ec95db23e3e00af9ac6657f24b",
+  "mathlib": "f897ebcf72cd16f89ab4577d0c826cd14afaafc7",
+  "totals": {
+    "modules": 534,
+    "with_defs": 401,
+    "definitions": 7000,
+    "excluded": 5890,
+    "scalar": 82,
+    "visits_capped": 3,
+    "errors": 0,
+    "findings": 2
+  },
+  "groups": {
+    "time": {
+      "modules": 34,
+      "with_defs": 30,
+      "definitions": 1414,
+      "excluded": 650,
+      "scalar": 4,
+      "visits_capped": 2,
+      "errors": 0,
+      "findings": 0
+    },
+    "math": {
+      "modules": 69,
+      "with_defs": 49,
+      "definitions": 1289,
+      "excluded": 1166,
+      "scalar": 48,
+      "visits_capped": 0,
+      "errors": 0,
+      "findings": 1
+    },
+    "collections": {
+      "modules": 137,
+      "with_defs": 95,
+      "definitions": 1339,
+      "excluded": 1815,
+      "scalar": 1,
+      "visits_capped": 0,
+      "errors": 0,
+      "findings": 0
+    },
+    "trees": {
+      "modules": 40,
+      "with_defs": 33,
+      "definitions": 1406,
+      "excluded": 821,
+      "scalar": 3,
+      "visits_capped": 0,
+      "errors": 0,
+      "findings": 0
+    },
+    "library": {
+      "modules": 254,
+      "with_defs": 194,
+      "definitions": 1552,
+      "excluded": 1438,
+      "scalar": 26,
+      "visits_capped": 1,
+      "errors": 0,
+      "findings": 1
+    }
+  },
+  "unprocessed": [],
+  "errors": [],
+  "budget_limited": [
+    "Std.Time.PlainDate.ofDaysSinceUNIXEpoch",
+    "Std.Time.PlainDateTime.ofTimestampAssumingUTC",
+    "Mathlib.Meta.elabFinsetBuilderSetOf"
+  ],
+  "findings": [
+    {
+      "group": "math",
+      "module": "Init.Data.Nat.Bitwise.Lemmas",
+      "declaration": "Nat.div2Induction",
+      "url": "https://github.com/leanprover/lean4/blob/797c613eb9b6d4ec95db23e3e00af9ac6657f24b/src/Init/Data/Nat/Bitwise/Lemmas.lean#L45-L55",
+      "source_sha256": "40278f70a5950eca1d33a8176a776297c399f38db95ed0b4ebab7e860a7d0dbd",
+      "engine": "clauses",
+      "definition_axioms": [
+        "propext"
+      ],
+      "finding": {
+        "assumptions": [
+          "n > 0"
+        ],
+        "evidence": [
+          "路径前提 n > 0",
+          "n ≥ 1",
+          "要求条件成立 n = 0",
+          "剩余抽象状态数 0"
+        ],
+        "expression": "fun n_eq => ⋯.elim",
+        "instantiations": [],
+        "kind": "dead_branch",
+        "path": "body.lambda.lambda.lambda.arg[2].lambda.lambda.arg[1].lambda.then",
+        "reason": "在所列路径前提下，条件不可能成立，该分支不可达。",
+        "scope": "path",
+        "status": "static",
+        "engine_status": "candidate"
+      }
+    },
+    {
+      "group": "library",
+      "module": "Mathlib.Data.Finset.Empty",
+      "declaration": "Finset.decidableNonempty",
+      "url": "https://github.com/leanprover-community/mathlib4/blob/f897ebcf72cd16f89ab4577d0c826cd14afaafc7/Mathlib/Data/Finset/Empty.lean#L47-L48",
+      "source_sha256": "bfe81af71d3618238c3060d9e683f234b32a65e7fbc72796b9901a970b4c16fe",
+      "engine": "clauses",
+      "definition_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "finding": {
+        "assumptions": [],
+        "evidence": [
+          "要求成立 a ∈ s",
+          "剩余抽象状态数 1",
+          "再要求不成立 true = true",
+          "剩余抽象状态数 0"
+        ],
+        "expression": "true = true",
+        "instantiations": [],
+        "kind": "redundant_and",
+        "path": "body.lambda.lambda.arg[1].exists.lambda.and.right",
+        "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。",
+        "scope": "expression",
+        "status": "static",
+        "engine_status": "candidate"
+      }
+    }
+  ]
+}

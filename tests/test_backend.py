@@ -19,7 +19,9 @@ class BackendProtocolTest(unittest.TestCase):
 
     def test_filename_and_solver_dump_are_not_verdicts(self):
         output = self.diagnostic("Inductive datatype with instance parameters not supported: `Fin")
-        self.assertEqual(parse_result(output, 1, self.nonce, self.source)["status"], "error")
+        result = parse_result(output, 1, self.nonce, self.source)
+        self.assertEqual(result["status"], "error")
+        self.assertIn("not supported: `Fin", result["reason"])
         output = "Smt Query:\n(declare-const |Falsified| Bool)\n; Undetermined\n"
         self.assertEqual(parse_result(output, 0, self.nonce, self.source)["status"], "error")
 

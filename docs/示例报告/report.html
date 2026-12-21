@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SA Lean · 定义与规格审计</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f7;color:#183343;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif}
+main,nav{width:min(94%,960px);margin:auto}
+nav,header,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+nav{border-bottom:1px solid #ccd7db;padding:23px 0;font-size:14px}
+nav b{margin-right:auto;letter-spacing:.04em;font-size:18px}
+a,b,summary{color:#046761}a{ text-underline-offset:4px }
+h1,h2,li,p,pre,small{overflow-wrap:anywhere}
+h1{font-size:clamp(22px,4vw,38px);margin:26px 0 4px;line-height:1.24}
+.summary strong{font:600 21px ui-monospace,monospace}
+.muted,header span,small,details p,#num{color:#526979;font-size:14px}
+.bar{padding:12px 0;position:sticky;top:0;background:#f5f6f7;z-index:1}
+input,select{font:inherit;max-width:100%;padding:8px 12px;background:white;color:inherit;border:1px solid #b9c9ce;border-radius:6px}
+input{flex:1;min-width:150px}
+article{background:white;margin:14px 0;border:1px solid #dae3e5;border-radius:9px;padding:18px 24px}
+header{justify-content:space-between}
+h2{font:600 18px/1.5 ui-monospace,monospace;margin:0}
+section,details{border-top:1px solid #e2ebed;margin-top:14px;padding-top:14px}
+p,ol,pre{margin:8px 0}
+pre{font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;padding:13px 16px;background:#f0f5f5;border-left:3px solid #419384}
+ol{font-size:14px;padding-left:24px}
+li::marker{color:#527b80}
+.tag{display:inline-block;margin-left:6px;border-radius:4px;font-size:12px;background:#fff1d6;color:#824a02;padding:2px 8px}
+.kernel,.solver{background:#dff5ee;color:#075347}
+.witness{background:#e7eeff;color:#2b4c96}
+.error,.conflict{background:#ffe8e5;color:#922619;padding:6px}
+summary{cursor:pointer;font-size:14px}
+footer{margin:25px 0 60px;font-size:13px;color:#526979}
+@media(max-width:560px){.bar{gap:6px} article{padding:14px}input{width:100%}nav{gap:10px}}
+@media print{.bar,nav a{display:none}article{break-inside:avoid}}
+</style>
+<nav><b>SA Lean　/　定义与规格审计</b><a href="report.md">Markdown</a><a href="audit.json">JSON</a><a href="manifest.json">运行环境</a></nav>
+<main>
+<h1>AuditDemo</h1><div class="summary"><strong>13</strong> 个定义　<strong>11</strong> 条提示　<strong>0</strong> 项异常　67.87 s</div><p class="muted">告警需要结合需求审阅。静态推断不等于内核证明。冗余项按单独移除分析，多个输出只在要求唯一答案时暴露问题。未告警不能保证正确。</p>
+<div class="bar">
+<input id="query" type="search" placeholder="查找定义、表达式或证据" aria-label="查找报告">
+<select id="type" aria-label="筛选告警类型">
+<option value="all">全部定义</option><option value="alerts" selected>有告警的定义</option>
+<option value="always_true">谓词恒真 · 1</option><option value="ambiguous_output">同一输入有多个输出 · 1</option><option value="dead_branch">不可达分支 · 1</option><option value="independent">参数无影响 · 5</option><option value="redundant_and">冗余合取项 · 1</option><option value="redundant_or">冗余析取项 · 1</option><option value="vacuous_implication">蕴含前提矛盾 · 1</option><option value="none">无告警的定义</option></select>
+<span id="num" aria-live="polite"></span>
+</div>
+<article data-kinds="redundant_or"><header><h2>AuditDemo.longest</h2><span>L9</span></header><section><b>冗余析取项</b> <span class="tag static">静态推断</span><p>该项不可能独自使析取成立，单独移除它不改变真假。</p><pre>∃ x, r = some x ∧ x ∈ xs ∧ ∀ (y : String), y ∈ xs → y.length ≤ x.length</pre><small>body.lambda.lambda.or.right</small><ol><li>要求成立 ∃ x, r = some x ∧ x ∈ xs ∧ ∀ (y : String), y ∈ xs → y.length ≤ x.length</li><li>剩余抽象状态数 1</li><li>xs 为非空列表</li><li>r 为 some</li><li>再要求不成立 r = none ↔ xs.length = 0</li><li>剩余抽象状态数 0</li></ol></section><details><summary>分析详情与声明源码</summary><pre>   9   def longest (xs : List String) (r : Option String) : Prop :=
+  10     (r = none ↔ xs.length = 0) ∨
+  11       (∃ x, r = some x ∧ x ∈ xs ∧ ∀ y ∈ xs, y.length ≤ x.length)</pre><p>子式 33 · 条件细化 29 · 路径分裂 3</p><p>该签名未做标量参数摘要</p><p>定理陈述引用 AuditDemo.acceptsOutsider · 传递公理 propext</p></details></article><article data-kinds="none"><header><h2>AuditDemo.longestChecked</h2><span>L13</span></header><p class="muted">本轮无告警</p><details><summary>分析详情与声明源码</summary><pre>  13   def longestChecked (xs : List String) (r : Option String) : Prop :=
+  14     (r = none ∧ xs.length = 0) ∨
+  15       (∃ x, r = some x ∧ x ∈ xs ∧ ∀ y ∈ xs, y.length ≤ x.length)</pre><p>子式 33 · 条件细化 30 · 路径分裂 2</p><p>该签名未做标量参数摘要</p><p>定理陈述引用 AuditDemo.rejectsOutsider · 传递公理 propext, Quot.sound</p></details></article><article data-kinds="redundant_and"><header><h2>AuditDemo.lowerBound</h2><span>L24</span></header><section><b>冗余合取项</b> <span class="tag static">静态推断</span><p>另一项成立时该项必成立，单独移除它不改变合取的真假。</p><pre>3 ≤ n</pre><small>body.lambda.and.right</small><ol><li>要求成立 8 ≤ n</li><li>剩余抽象状态数 1</li><li>n ≥ 8</li><li>再要求不成立 3 ≤ n</li><li>剩余抽象状态数 0</li></ol></section><details><summary>分析详情与声明源码</summary><pre>  24   def lowerBound (n : Nat) : Prop := 8 ≤ n ∧ 3 ≤ n</pre><p>子式 10 · 条件细化 4 · 路径分裂 0</p><p>函数摘要 1 · 调用代入 0 · 未知节点 2</p></details></article><article data-kinds="vacuous_implication"><header><h2>AuditDemo.emptyGuard</h2><span>L25</span></header><section><b>蕴含前提矛盾</b> <span class="tag static">静态推断</span><p>蕴含前提不可满足，后件无法影响该蕴含的真假。</p><pre>n &lt; 3 ∧ 5 ≤ n</pre><small>body.lambda.premise</small><ol><li>要求前提成立 n &lt; 3 ∧ 5 ≤ n</li><li>剩余抽象状态数 0</li></ol></section><details><summary>分析详情与声明源码</summary><pre>  25   def emptyGuard (n : Nat) : Prop := (n &lt; 3 ∧ 5 ≤ n) → n = 42</pre><p>子式 11 · 条件细化 7 · 路径分裂 0</p><p>函数摘要 1 · 调用代入 0 · 未知节点 1</p></details></article><article data-kinds="dead_branch"><header><h2>AuditDemo.shipping</h2><span>L27</span></header><section><b>不可达分支</b> <span class="tag static">静态推断</span><p>在所列路径前提下，条件不可能成立，该分支不可达。</p><pre>100</pre><small>body.lambda.then.then</small><ol><li>路径前提 weight ≥ 5</li><li>weight ≥ 5</li><li>要求条件成立 weight &lt; 3</li><li>剩余抽象状态数 0</li></ol></section><details><summary>分析详情与声明源码</summary><pre>  27   def shipping (weight : Int) : Int :=
+  28     if weight ≥ 5 then (if weight &lt; 3 then 100 else weight + 2) else 0</pre><p>子式 17 · 条件细化 4 · 路径分裂 0</p><p>函数摘要 1 · 调用代入 0 · 未知节点 2</p></details></article><article data-kinds="none"><header><h2>AuditDemo.credit</h2><span>L30</span></header><p class="muted">本轮无告警</p><details><summary>分析详情与声明源码</summary><pre>  30   def credit (price fee : Int) : Int := price + fee</pre><p>子式 5 · 条件细化 0 · 路径分裂 0</p><p>函数摘要 1 · 调用代入 0 · 未知节点 0</p></details></article><article data-kinds="none"><header><h2>AuditDemo.debit</h2><span>L31</span></header><p class="muted">本轮无告警</p><details><summary>分析详情与声明源码</summary><pre>  31   def debit (total fee : Int) : Int := total - fee</pre><p>子式 5 · 条件细化 0 · 路径分裂 0</p><p>函数摘要 1 · 调用代入 0 · 未知节点 0</p></details></article><article data-kinds="independent"><header><h2>AuditDemo.payable</h2><span>L33</span></header><section><b>参数无影响</b> <span class="tag kernel">Lean 已核验</span><p>参数 fee 出现在定义体中，但化简后的返回值不再依赖它。</p><pre>AuditDemo.debit (AuditDemo.credit price fee) fee</pre><small>body</small><ol><li>代入 AuditDemo.credit 的摘要 price + fee</li><li>代入 AuditDemo.debit 的摘要 total - fee</li><li>按形参位置替换实参，将 AuditDemo.debit (AuditDemo.credit price fee) fee 化简为 price</li><li>AuditDemo.payable 的返回摘要为 price</li><li>复核目标 ∀ (price fee sa_alternative : Int), AuditDemo.payable price fee = AuditDemo.payable price sa_alternative</li><li>证明文件 verify-0007/proof-002.lean</li><li>可变输入（按声明顺序）  (0, 0)  /  (0, 1)</li></ol></section><details><summary>分析详情与声明源码</summary><pre>  33   def payable (price fee : Int) : Int := debit (credit price fee) fee</pre><p>子式 7 · 条件细化 0 · 路径分裂 0</p><p>函数摘要 3 · 调用代入 2 · 未知节点 0</p><p>independent[1] · valid · lean_kernel · ordinary · verify-0007</p><p>核验公理 propext</p></details></article><article data-kinds="none"><header><h2>AuditDemo.payableChecked</h2><span>L34</span></header><p class="muted">本轮无告警</p><details><summary>分析详情与声明源码</summary><pre>  34   def payableChecked (price fee : Int) : Int := debit (credit price (2 * fee)) fee</pre><p>子式 10 · 条件细化 0 · 路径分裂 0</p><p>函数摘要 3 · 调用代入 2 · 未知节点 0</p></details></article><article data-kinds="independent"><header><h2>AuditDemo.check</h2><span>L36</span></header><section><b>参数无影响</b> <span class="tag kernel">Lean 已核验</span><p>参数 noise 出现在定义体中，但化简后的返回值不再依赖它。</p><pre>mode = 0 ∨ amount + 2 * noise - noise - noise = 7</pre><small>body</small><ol><li>合并同类项，将 amount + 2 * noise - noise - noise 化简为 amount</li><li>AuditDemo.check 的返回摘要为 ((mode = 0) ∨ (amount = 7))</li><li>复核目标 ∀ (mode amount noise sa_alternative : Int),
+  AuditDemo.check mode amount noise ↔ AuditDemo.check mode amount sa_alternative</li><li>证明文件 verify-0009/proof-004.lean</li><li>可变输入（按声明顺序）  (0, 0, 0)  /  (0, 0, 1)</li></ol></section><details><summary>分析详情与声明源码</summary><pre>  36   def check (mode amount noise : Int) : Prop :=
+  37     mode = 0 ∨ amount + 2 * noise - noise - noise = 7</pre><p>子式 21 · 条件细化 4 · 路径分裂 0</p><p>函数摘要 1 · 调用代入 0 · 未知节点 0</p><p>independent[2] · valid · lean_kernel · ordinary · verify-0009</p><p>核验公理 Classical.choice, propext, Quot.sound</p></details></article><article data-kinds="always_true independent"><header><h2>AuditDemo.bypass</h2><span>L39</span></header><section><b>参数无影响</b> <span class="tag kernel">Lean 已核验</span><p>参数 a 出现在定义体中，但化简后的返回值不再依赖它。</p><pre>AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c</pre><small>body</small><ol><li>合并同类项，将 amount + 2 * noise - noise - noise 化简为 amount</li><li>合并同类项，将 a + b + (a - b) 化简为 2 * a</li><li>合并同类项，将 a + b + (a - b) - 2 * a 化简为 0</li><li>代入 AuditDemo.check 的摘要 ((mode = 0) ∨ (amount = 7))</li><li>按形参位置替换实参，将 AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c 化简为 True</li><li>AuditDemo.bypass 的返回摘要为 True</li><li>复核目标 ∀ (a b c sa_alternative : Int), AuditDemo.bypass a b c ↔ AuditDemo.bypass sa_alternative b c</li><li>证明文件 verify-0010/proof-002.lean</li><li>可变输入（按声明顺序）  (0, 0, 0)  /  (1, 0, 0)</li></ol></section><section><b>参数无影响</b> <span class="tag kernel">Lean 已核验</span><p>参数 b 出现在定义体中，但化简后的返回值不再依赖它。</p><pre>AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c</pre><small>body</small><ol><li>合并同类项，将 amount + 2 * noise - noise - noise 化简为 amount</li><li>合并同类项，将 a + b + (a - b) 化简为 2 * a</li><li>合并同类项，将 a + b + (a - b) - 2 * a 化简为 0</li><li>代入 AuditDemo.check 的摘要 ((mode = 0) ∨ (amount = 7))</li><li>按形参位置替换实参，将 AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c 化简为 True</li><li>AuditDemo.bypass 的返回摘要为 True</li><li>复核目标 ∀ (a b c sa_alternative : Int), AuditDemo.bypass a b c ↔ AuditDemo.bypass a sa_alternative c</li><li>证明文件 verify-0010/proof-003.lean</li><li>可变输入（按声明顺序）  (0, 0, 0)  /  (0, 1, 0)</li></ol></section><section><b>参数无影响</b> <span class="tag kernel">Lean 已核验</span><p>参数 c 出现在定义体中，但化简后的返回值不再依赖它。</p><pre>AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c</pre><small>body</small><ol><li>合并同类项，将 amount + 2 * noise - noise - noise 化简为 amount</li><li>合并同类项，将 a + b + (a - b) 化简为 2 * a</li><li>合并同类项，将 a + b + (a - b) - 2 * a 化简为 0</li><li>代入 AuditDemo.check 的摘要 ((mode = 0) ∨ (amount = 7))</li><li>按形参位置替换实参，将 AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c 化简为 True</li><li>AuditDemo.bypass 的返回摘要为 True</li><li>复核目标 ∀ (a b c sa_alternative : Int), AuditDemo.bypass a b c ↔ AuditDemo.bypass a b sa_alternative</li><li>证明文件 verify-0010/proof-004.lean</li><li>可变输入（按声明顺序）  (0, 0, 0)  /  (0, 0, 1)</li></ol></section><section><b>谓词恒真</b> <span class="tag kernel">Lean 已核验</span><p>对任意输入，谓词化简为 True。</p><pre>AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c</pre><small>body</small><ol><li>合并同类项，将 amount + 2 * noise - noise - noise 化简为 amount</li><li>合并同类项，将 a + b + (a - b) 化简为 2 * a</li><li>合并同类项，将 a + b + (a - b) - 2 * a 化简为 0</li><li>代入 AuditDemo.check 的摘要 ((mode = 0) ∨ (amount = 7))</li><li>按形参位置替换实参，将 AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c 化简为 True</li><li>AuditDemo.bypass 的返回摘要为 True</li><li>复核目标 ∀ (a b c : Int), AuditDemo.bypass a b c</li><li>证明文件 verify-0010/proof-000.lean</li></ol></section><details><summary>分析详情与声明源码</summary><pre>  39   def bypass (a b c : Int) : Prop :=
+  40     check ((a + b) + (a - b) - 2 * a) (a + b) c</pre><p>子式 20 · 条件细化 0 · 路径分裂 0</p><p>函数摘要 2 · 调用代入 1 · 未知节点 0</p><p>always_true · valid · lean_kernel · ordinary · verify-0010</p><p>核验公理 propext, Quot.sound</p><p>independent[0] · valid · lean_kernel · ordinary · verify-0010</p><p>核验公理 Classical.choice, propext, Quot.sound</p><p>independent[1] · valid · lean_kernel · ordinary · verify-0010</p><p>核验公理 Classical.choice, propext, Quot.sound</p><p>independent[2] · valid · lean_kernel · ordinary · verify-0010</p><p>核验公理 Classical.choice, propext, Quot.sound</p></details></article><article data-kinds="ambiguous_output"><header><h2>AuditDemo.change</h2><span>L43</span></header><section><b>同一输入有多个输出</b> <span class="tag witness">执行见证</span><p>同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。</p><pre>AuditDemo.change</pre><small>output.result</small><ol><li>固定输入 paid = 1</li><li>Lean 执行接受 result = 0</li><li>Lean 执行接受 result = 1</li></ol></section><details><summary>分析详情与声明源码</summary><pre>  43   def change (paid : Nat) (result : Nat) : Prop := result ≤ paid</pre><p>子式 5 · 条件细化 0 · 路径分裂 0</p><p>函数摘要 1 · 调用代入 0 · 未知节点 1</p><p>输出搜索 found · 检查 8 组 · output-0011</p></details></article><article data-kinds="none"><header><h2>AuditDemo.changeChecked</h2><span>L44</span></header><p class="muted">本轮无告警</p><details><summary>分析详情与声明源码</summary><pre>  44   def changeChecked (paid : Nat) (result : Nat) : Prop := result = paid - 1</pre><p>子式 8 · 条件细化 0 · 路径分裂 0</p><p>函数摘要 1 · 调用代入 0 · 未知节点 1</p><p>输出搜索 unknown · 检查 36 组 · 已检查的样本中未发现多个输出，不能据此推断唯一性。</p></details></article>
+<footer>行号指向声明。子式路径标明检查位置。报告可离线查看，所有筛选均在本页执行。</footer>
+</main>
+<script>
+const q=document.querySelector('#query'), t=document.querySelector('#type');
+const rows=Array.from(document.querySelectorAll('article'));
+if(!rows.some(r=>r.dataset.kinds!=='none')) t.value='all';
+function refresh(){
+ let n=0;
+ for(const r of rows){
+  const k=r.dataset.kinds;
+  const show=t.value==='all'||(t.value==='alerts'?k!=='none':k.split(' ').includes(t.value));
+  r.hidden=!(show && r.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
+  if(!r.hidden)n++;
+ }
+ document.querySelector('#num').textContent='显示 '+n+' / '+rows.length;
+}
+q.addEventListener('input',refresh);
+t.addEventListener('change',refresh);
+refresh();
+</script>
+</html>

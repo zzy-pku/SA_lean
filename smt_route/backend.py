@@ -15,8 +15,17 @@ def parse_result(output: str, exit_code: int, nonce: str, source: Path) -> dict:
     """
     marker = re.compile(rf"(?m)^SA_BACKEND_{re.escape(nonce)}:([^\r\n]*)\s*$")
     matches = marker.findall(output)
+    diagnostics = re.findall(r"(?m)^(.+?):\d+:\d+: error: ([^\r\n]*)", output)
+    source_path = os.path.normcase(os.path.normpath(str(source)))
     if len(matches) != 1:
-        return {"status": "error", "reason": "missing or ambiguous structured backend result"}
+        reason = "missing or ambiguous structured backend result"
+        # Diagnostics can explain a failed translation, never supply a verdict.
+        if not matches:
+            for path, message in diagnostics:
+                if os.path.normcase(os.path.normpath(path)) == source_path:
+                    reason += f" ({message[:500]})"
+                    break
+        return {"status": "error", "reason": reason}
     try:
         payload = json.loads(matches[0])
     except json.JSONDecodeError:
@@ -32,8 +41,6 @@ def parse_result(output: str, exit_code: int, nonce: str, source: Path) -> dict:
     if exit_code != expected_exit:
         return {"status": "error", "reason": "backend result conflicts with Lean exit code"}
 
-    diagnostics = re.findall(r"(?m)^(.+?):\d+:\d+: error: ([^\r\n]*)", output)
-    source_path = os.path.normcase(os.path.normpath(str(source)))
     seen_falsified = False
     for path, message in diagnostics:
         same_source = os.path.normcase(os.path.normpath(path)) == source_path

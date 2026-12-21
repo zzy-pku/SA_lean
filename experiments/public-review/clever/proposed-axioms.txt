@@ -1,0 +1,7 @@
+'ProposedReview.rotation_reject_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProposedReview.area_reject_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProposedReview.odd_reject_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProposedReview.sorted_reject_true' depends on axioms: [propext, Quot.sound]
+'ProposedReview.base_reject_bad_digit' depends on axioms: [propext]
+'ProposedReview.no_small_accept_zero' depends on axioms: [propext, Quot.sound]
+'ProposedReview.punctuation_reject_true' depends on axioms: [propext, Quot.sound]

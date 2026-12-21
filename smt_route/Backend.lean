@@ -8,7 +8,20 @@ elab "#sa_blaster" nonce:str timeout:num "[" term:term "]" : command => do
   let nonceText := nonce.getString
   let timeoutValue := timeout.getNat
   liftTermElabM do
-    let e ← instantiateMVars (← withSynthesize (postpone := .partial) <| elabTerm term none)
+    let e ← instantiateMVars (← withSynthesize (postpone := .partial) <| elabTerm term (some (mkSort levelZero)))
+    if e.hasMVar then
+      throwError "unresolved metavariables in re-elaborated analysis goal"
+    -- The pinned translator erases class constraints. Two Inhabited
+    -- dictionaries, for example, can collapse to the same SMT default.
+    forallTelescope e fun args _ => do
+      let mut seen : NameSet := {}
+      for arg in args do
+        let ty ← inferType arg
+        if ← isProp ty then continue
+        if let some cls ← isClass? ty then
+          if seen.contains cls then
+            throwError "unsupported: Lean-blaster erases distinct instances of {cls}"
+          seen := seen.insert cls
     let options : BlasterOptions := { timeout := some timeoutValue, dumpSmtLib := true }
     let env := {(default : TranslateEnv) with optEnv.options.solverOptions := options}
     let ((res, _), _) ← withTheReader Core.Context (fun ctx => {ctx with maxHeartbeats := 0, maxRecDepth := 0}) do

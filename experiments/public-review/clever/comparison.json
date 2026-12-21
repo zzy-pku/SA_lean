@@ -1,0 +1,295 @@
+{
+  "url": "https://github.com/trishullab/clever/pull/79",
+  "revision": "de60d673eeea9976640626d79b1be7ba58e07a01",
+  "automatic_check": {
+    "C126.problem_spec": [
+      {
+        "status": "valid",
+        "goal": "∀ (impl : List ℤ → Bool) (lst : List ℤ), C126.problem_spec impl lst",
+        "kind": "always_true",
+        "parameter_index": null,
+        "axioms": [
+          "propext",
+          "Quot.sound",
+          "Classical.choice"
+        ],
+        "result_source": "lean_kernel"
+      },
+      {
+        "status": "falsified",
+        "goal": "∀ (impl : List ℤ → Bool) (lst : List ℤ), ¬C126.problem_spec impl lst",
+        "kind": "always_false",
+        "parameter_index": null,
+        "result_source": "concrete_testing"
+      },
+      {
+        "status": "valid",
+        "goal": "∀ (impl : List ℤ → Bool) (lst : List ℤ) (sa_alternative : List ℤ → Bool),\n  C126.problem_spec impl lst ↔ C126.problem_spec sa_alternative lst",
+        "kind": "independent",
+        "parameter_index": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound",
+          "Classical.choice"
+        ],
+        "result_source": "lean_kernel"
+      },
+      {
+        "status": "valid",
+        "goal": "∀ (impl : List ℤ → Bool) (lst sa_alternative : List ℤ),\n  C126.problem_spec impl lst ↔ C126.problem_spec impl sa_alternative",
+        "kind": "independent",
+        "parameter_index": 1,
+        "axioms": [
+          "propext",
+          "Quot.sound",
+          "Classical.choice"
+        ],
+        "result_source": "lean_kernel"
+      }
+    ],
+    "C85.problem_spec": [
+      {
+        "status": "unknown",
+        "goal": "∀ (implementation : List ℤ → ℤ) (lst : List ℤ), C85.problem_spec implementation lst",
+        "kind": "always_true",
+        "parameter_index": null
+      },
+      {
+        "status": "unknown",
+        "goal": "∀ (implementation : List ℤ → ℤ) (lst : List ℤ), ¬C85.problem_spec implementation lst",
+        "kind": "always_false",
+        "parameter_index": null
+      },
+      {
+        "status": "unknown",
+        "goal": "∀ (implementation : List ℤ → ℤ) (lst : List ℤ) (sa_alternative : List ℤ → ℤ),\n  C85.problem_spec implementation lst ↔ C85.problem_spec sa_alternative lst",
+        "kind": "independent",
+        "parameter_index": 0
+      },
+      {
+        "status": "unknown",
+        "goal": "∀ (implementation : List ℤ → ℤ) (lst sa_alternative : List ℤ),\n  C85.problem_spec implementation lst ↔ C85.problem_spec implementation sa_alternative",
+        "kind": "independent",
+        "parameter_index": 1
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "problem": 44,
+      "url": "https://github.com/trishullab/clever/blob/de60d673eeea9976640626d79b1be7ba58e07a01/src/lean4/human_eval/problem_44.lean",
+      "original": [
+        "redundant_and"
+      ],
+      "proposed": []
+    },
+    {
+      "problem": 45,
+      "url": "https://github.com/trishullab/clever/blob/de60d673eeea9976640626d79b1be7ba58e07a01/src/lean4/human_eval/problem_45.lean",
+      "original": [
+        "redundant_and",
+        "vacuous_implication"
+      ],
+      "proposed": []
+    },
+    {
+      "problem": 85,
+      "url": "https://github.com/trishullab/clever/blob/de60d673eeea9976640626d79b1be7ba58e07a01/src/lean4/human_eval/problem_85.lean",
+      "original": [
+        "redundant_and",
+        "redundant_and",
+        "vacuous_implication"
+      ],
+      "proposed": []
+    },
+    {
+      "problem": 109,
+      "url": "https://github.com/trishullab/clever/blob/de60d673eeea9976640626d79b1be7ba58e07a01/src/lean4/human_eval/problem_109.lean",
+      "original": [
+        "redundant_and",
+        "redundant_and"
+      ],
+      "proposed": [
+        {
+          "assumptions": [
+            "arr ≠ []"
+          ],
+          "evidence": [
+            "局部展开 let is_shifted",
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "局部展开 is_shifted(xs := arr, ys := arr_shifted, i := i)",
+            "路径前提 arr ≠ []",
+            "要求成立 i < arr.length ∧\n  ∀ (j : ℕ),\n    0 ≤ j ∧ j < arr_shifted.length → arr_shifted[j]! = arr[(j + arr.length - i) % arr.length]!",
+            "剩余抽象状态数 1",
+            "arr 为非空列表",
+            "再要求不成立 0 ≤ i",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "0 ≤ i",
+          "instantiations": [
+            "let is_shifted",
+            "let spec",
+            "spec(result := result)",
+            "is_shifted(xs := arr, ys := arr_shifted, i := i)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.let.exists.lambda.and.right.and.right.conclusion.iff.right.exists.lambda.exists.lambda.and.left.and.right.and.left",
+          "reason": "在所列路径前提下，另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        },
+        {
+          "assumptions": [
+            "arr ≠ []"
+          ],
+          "evidence": [
+            "局部展开 let is_shifted",
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "局部展开 is_shifted(xs := arr, ys := arr_shifted, i := i)",
+            "路径前提 arr ≠ []",
+            "要求成立 j < arr_shifted.length",
+            "剩余抽象状态数 1",
+            "arr 为非空列表",
+            "再要求不成立 0 ≤ j",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "0 ≤ j",
+          "instantiations": [
+            "let is_shifted",
+            "let spec",
+            "spec(result := result)",
+            "is_shifted(xs := arr, ys := arr_shifted, i := i)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.let.exists.lambda.and.right.and.right.conclusion.iff.right.exists.lambda.exists.lambda.and.left.and.right.and.right.and.right.forall.premise.and.left",
+          "reason": "在所列路径前提下，另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ]
+    },
+    {
+      "problem": 122,
+      "url": "https://github.com/trishullab/clever/blob/de60d673eeea9976640626d79b1be7ba58e07a01/src/lean4/human_eval/problem_122.lean",
+      "original": [
+        "redundant_and"
+      ],
+      "proposed": [
+        {
+          "assumptions": [
+            "1 ≤ arr.length",
+            "arr.length ≤ 100",
+            "1 ≤ k",
+            "k ≤ arr.length"
+          ],
+          "evidence": [
+            "局部展开 let spec",
+            "局部展开 spec(result := result)",
+            "路径前提 1 ≤ arr.length",
+            "路径前提 arr.length ≤ 100",
+            "路径前提 1 ≤ k",
+            "路径前提 k ≤ arr.length",
+            "要求成立 i < k",
+            "剩余抽象状态数 1",
+            "arr 为非空列表",
+            "k ≥ 1",
+            "arr.length ≥ 1",
+            "arr.length ≤ 100",
+            "再要求不成立 0 ≤ i",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "0 ≤ i",
+          "instantiations": [
+            "let spec",
+            "spec(result := result)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.lambda.let.exists.lambda.and.right.conclusion.conclusion.conclusion.conclusion.or.left.and.left.forall.premise.and.left",
+          "reason": "在所列路径前提下，另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ]
+    },
+    {
+      "problem": 126,
+      "url": "https://github.com/trishullab/clever/blob/de60d673eeea9976640626d79b1be7ba58e07a01/src/lean4/human_eval/problem_126.lean",
+      "original": [
+        "redundant_and",
+        "redundant_and",
+        "vacuous_implication"
+      ],
+      "proposed": [
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let sorted_ascending",
+            "局部展开 let ms",
+            "局部展开 let multiple_duplicates",
+            "局部展开 let spec",
+            "局部展开 spec(res := result)",
+            "要求成立 (result = true → ¬∃ i ∈ lst, 2 < Multiset.count i ↑lst) ∧\n  ((∃ i ∈ lst, 2 < Multiset.count i ↑lst) → ¬result = true) ∧\n    (¬List.Sorted (fun x1 x2 => x1 ≤ x2) lst → ¬result = true) ∧\n      ((List.Sorted (fun x1 x2 => x1 ≤ x2) lst ∧ ¬∃ i ∈ lst, 2 < Multiset.count i ↑lst) →\n        result = true)",
+            "剩余抽象状态数 7",
+            "再要求不成立 result = true → List.Sorted (fun x1 x2 => x1 ≤ x2) lst",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "result = true → List.Sorted (fun x1 x2 => x1 ≤ x2) lst",
+          "instantiations": [
+            "let sorted_ascending",
+            "let ms",
+            "let multiple_duplicates",
+            "let spec",
+            "spec(res := result)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.let.let.let.exists.lambda.and.right.and.left",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        },
+        {
+          "assumptions": [],
+          "evidence": [
+            "局部展开 let sorted_ascending",
+            "局部展开 let ms",
+            "局部展开 let multiple_duplicates",
+            "局部展开 let spec",
+            "局部展开 spec(res := result)",
+            "要求成立 ((∃ i ∈ lst, 2 < Multiset.count i ↑lst) → ¬result = true) ∧\n  (¬List.Sorted (fun x1 x2 => x1 ≤ x2) lst → ¬result = true) ∧\n    ((List.Sorted (fun x1 x2 => x1 ≤ x2) lst ∧ ¬∃ i ∈ lst, 2 < Multiset.count i ↑lst) →\n      result = true)",
+            "剩余抽象状态数 5",
+            "再要求不成立 result = true → ¬∃ i ∈ lst, 2 < Multiset.count i ↑lst",
+            "剩余抽象状态数 0"
+          ],
+          "expression": "result = true → ¬∃ i ∈ lst, 2 < Multiset.count i ↑lst",
+          "instantiations": [
+            "let sorted_ascending",
+            "let ms",
+            "let multiple_duplicates",
+            "let spec",
+            "spec(res := result)"
+          ],
+          "kind": "redundant_and",
+          "path": "body.lambda.lambda.let.let.let.let.exists.lambda.and.right.and.right.and.left",
+          "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。 仅针对展开后的这一次使用，不能据此修改共享定义。",
+          "scope": "expanded_use",
+          "status": "static",
+          "engine_status": "candidate"
+        }
+      ]
+    },
+    {
+      "problem": 134,
+      "url": "https://github.com/trishullab/clever/blob/de60d673eeea9976640626d79b1be7ba58e07a01/src/lean4/human_eval/problem_134.lean",
+      "original": [
+        "redundant_and"
+      ],
+      "proposed": []
+    }
+  ]
+}

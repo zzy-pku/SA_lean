@@ -1,0 +1,4 @@
+def PublicLibraryReview.finiteSearch.{u_1} : {α : Type u_1} → (s : Finset α) → Decidable (∃ x ∈ s, true = true) :=
+fun {α} s => inferInstance
+'PublicLibraryReview.sameNonempty' depends on axioms: [propext, Quot.sound]
+'PublicLibraryReview.sameDecision' depends on axioms: [propext, Quot.sound]

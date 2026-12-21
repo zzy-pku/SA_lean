@@ -42,6 +42,7 @@ private partial def shape (e : Expr) (depth : Nat := 0) (binders : Array Expr :=
       if f == ``Int then return Json.mkObj [("kind", toJson "base"), ("name", toJson "Int")]
       if f == ``Bool then return Json.mkObj [("kind", toJson "base"), ("name", toJson "Bool")]
       if f == ``Fin && args.size == 1 then return ← finShape args[0]! binders
+      if f == ``Subtype && args.size == 2 then return Json.mkObj [("kind", toJson "subtype")]
       if f == ``List && args.size == 1 then return Json.mkObj [("kind", toJson "list"), ("element", ← shape args[0]! (depth+1))]
       if f == ``Option && args.size == 1 then return Json.mkObj [("kind", toJson "option"), ("element", ← shape args[0]! (depth+1))]
       if f == ``Prod && args.size == 2 then return Json.mkObj [("kind", toJson "product"), ("first", ← shape args[0]! (depth+1)), ("second", ← shape args[1]! (depth+1))]
@@ -145,7 +146,13 @@ def boundedSimpUnused (body : Expr) (args : Array Expr) (budget : Nat := 100000)
 
 private def emit (name : Name) (kind : String) (index : Option Nat) (dependencies : Array String) (binders : Array Expr) (goal : Expr) (levels : List Name) (semantics : String := "ordinary") (solverGoal : Option Expr := none) (isPredicate : Bool := false) (isSafe : Bool := false) (nonce : Option String := none) (preprocessingKind : Option String := none) : MetaM Unit := do
   discard <| inferType goal
-  let rendered ← withOptions (fun o => o.setBool `pp.fullNames true) do
+  -- The printed goal is re-elaborated in a fresh Lean process. In particular,
+  -- a Prop result cannot recover the hidden actuals of an all-implicit call.
+  let explicit ← binders.anyM fun arg => do
+    return (← arg.fvarId!.getDecl).binderInfo != .default
+  let showValues := semantics == "shared_value" || semantics == "projected" || semantics == "shared_value_projected"
+  let goalOptions := fun (o : Options) => (o.setBool `pp.fullNames true).setBool `pp.explicit (explicit || showValues)
+  let rendered ← withOptions goalOptions do
     return (← ppExpr goal).pretty
   let binderData ← binders.mapM fun arg => do
     let decl ← arg.fvarId!.getDecl
@@ -155,9 +162,13 @@ private def emit (name : Name) (kind : String) (index : Option Nat) (dependencie
       | .implicit => "implicit"
       | .strictImplicit => "strict_implicit"
       | .instImplicit => "instance"
-    pure <| Json.mkObj [("name", toJson decl.userName.toString), ("type", toJson ty.pretty), ("binder_info", toJson bi), ("type_shape", ← shape decl.type 0 binders)]
+    let role ← if ← isProp decl.type then pure "proof"
+      else if decl.binderInfo == .instImplicit || (← isClass? decl.type).isSome then pure "instance"
+      else if (← whnf decl.type).isSort then pure "type"
+      else pure "data"
+    pure <| Json.mkObj [("name", toJson decl.userName.toString), ("type", toJson ty.pretty), ("role", toJson role), ("binder_info", toJson bi), ("type_shape", ← shape decl.type 0 binders)]
   let solverRendered ← match solverGoal with
-    | some e => withOptions (fun o => o.setBool `pp.fullNames true) do
+    | some e => withOptions goalOptions do
         discard <| inferType e
         pure (← ppExpr e).pretty
     | none => pure rendered
@@ -176,7 +187,52 @@ private def emit (name : Name) (kind : String) (index : Option Nat) (dependencie
     | none => "SA_GOAL:"
   (liftM (IO.println s!"{marker}{msg.compress}") : MetaM Unit)
 
-def generateGoals (name : Name) (nonce : Option String := none) (requested : Option Name := none) : MetaM Unit := do
+-- Only project when the two indexed types differ and have the same
+-- observable carrier. No coercion between unrelated types or arbitrary records.
+private def commonValues? (a b : Expr) : MetaM (Option (Expr × Expr)) := do
+  let ta ← whnf (← inferType a)
+  let tb ← whnf (← inferType b)
+  if ta.isAppOfArity ``Fin 1 && tb.isAppOfArity ``Fin 1 then
+    return some (← mkAppM ``Fin.val #[a], ← mkAppM ``Fin.val #[b])
+  if ta.isAppOfArity ``Subtype 2 && tb.isAppOfArity ``Subtype 2 then
+    if ← boundedDefEq ta.appFn!.appArg! tb.appFn!.appArg! then
+      return some (← mkAppM ``Subtype.val #[a], ← mkAppM ``Subtype.val #[b])
+  return none
+
+-- Build the right telescope in order. Reuse unchanged inputs literally.
+-- A changed proof is a fresh assumption, never an equality constraint.
+-- A changed Fin/Subtype input must carry the same value on both sides.
+-- If any alignment is unsupported, abandon the entire plan before emitting.
+private partial def alignInputs (args : Array Expr) (i : Nat)
+    (finish : Array Expr → Array Expr → Array Expr → MetaM Bool)
+    (right extra guards : Array Expr := #[]) : MetaM Bool := do
+  let j := right.size
+  if j == args.size then return ← finish right extra guards
+  let a := args[j]!
+  let decl ← a.fvarId!.getDecl
+  let ty := decl.type.replaceFVars (args.extract 0 j) right
+  if j != i && (ty == decl.type || (← boundedDefEq ty decl.type)) then
+    return ← alignInputs args i finish (right.push a) extra guards
+  withLocalDeclD (if j == i then `sa_alternative else `sa_related) ty fun b => do
+    let mut next := guards
+    if j != i && !((← isProp decl.type) && (← isProp ty)) then
+      if decl.binderInfo == .instImplicit || (← isClass? decl.type).isSome then return false
+      let some (x, y) ← commonValues? a b | return false
+      next := next.push (← mkEq x y)
+    alignInputs args i finish (right.push b) (extra.push b) next
+
+-- A goal can be discharged by reflexivity or by one of its own value
+-- constraints. Never infer independence merely from omission of a proof.
+private def comparisonRule (safe : Bool) (a b conclusion : Expr) (guards : Array Expr) :
+    MetaM (Option String) := do
+  unless safe do return none
+  if ← boundedDefEq a b then return some "equal_observations"
+  for guard in guards do
+    if ← boundedDefEq guard conclusion then return some "observation_is_premise"
+  return none
+
+def generateGoals (name : Name) (nonce : Option String := none) (requested : Option Name := none)
+    (strict : Bool := false) : MetaM Unit := do
   let info ← getConstInfo name
   let isSafe ← match info with
   | .defnInfo val => pure (val.safety == .safe)
@@ -209,8 +265,14 @@ def generateGoals (name : Name) (nonce : Option String := none) (requested : Opt
         let other := mkAppN target others
         let otherType ← inferType other
         let sameType ← isDefEq resultType otherType
-        let comparison ← if sameType then mkEq application other else mkAppM ``HEq #[application, other]
         let binders := args ++ others
+        if !strict && !sameType then
+          if let some (a, b) ← commonValues? application other then
+            let eq ← mkEq a b
+            let rule ← comparisonRule isSafe a b eq #[]
+            let optimized := rule.map fun _ => mkConst ``True
+            return ← emit name "constant" none dependencies binders (← mkForallFVars binders eq) info.levelParams "projected" optimized false isSafe nonce rule
+        let comparison ← if sameType then mkEq application other else mkAppM ``HEq #[application, other]
         emit name "constant" none dependencies binders (← mkForallFVars binders comparison) info.levelParams (if sameType then "ordinary" else "heterogeneous") none false isSafe nonce
     let simpCache ← IO.mkRef (none : Option (Array Bool))
     for i in [:args.size] do
@@ -260,6 +322,27 @@ def generateGoals (name : Name) (nonce : Option String := none) (requested : Opt
           let rule := if defEq then some "definitionally_equal_applications" else if simp then some "simp_nat_sub_self_unused" else none
           emit name "independent" (some i) dependencies (args.push alternative) (← mkForallFVars (args.push alternative) comparison) info.levelParams "ordinary" optimized isPredicate isSafe nonce rule
       else
+        unless strict do
+          let aligned ← alignInputs args i fun right extra guards => do
+            let other := mkAppN target right
+            let same ← boundedDefEq resultType (← inferType other)
+            let some (a, b) ← (if same then pure (some (application, other)) else commonValues? application other)
+              | return false
+            let conclusion ← if isPredicate then mkAppM ``Iff #[a, b] else mkEq a b
+            let rule ← comparisonRule isSafe a b conclusion guards
+            let optimized := rule.map fun _ => mkConst ``True
+            let mut body := conclusion
+            for g in guards.reverse do body ← mkArrow g body
+            let binders := args ++ extra
+            let semantics := if !guards.isEmpty then
+                (if same then "shared_value" else "shared_value_projected")
+              else if !same then "projected"
+              else if extra.size > 1 then "proof_guarded"
+              else "ordinary"
+            emit name "independent" (some i) dependencies binders (← mkForallFVars binders body)
+              info.levelParams semantics optimized isPredicate isSafe nonce rule
+            return true
+          if aligned then continue
         forallTelescope info.type fun others _ => do
           let other := mkAppN target others
           let mut comparison ← mkAppM ``HEq #[application, other]
@@ -291,5 +374,9 @@ def elabSemanticGoalsV2 : CommandElab := fun stx => do
   let some nonce := stx[1].isStrLit? | throwUnsupportedSyntax
   let name ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo stx[2]
   liftTermElabM <| generateGoals name (some nonce) (some stx[2].getId)
+
+elab "#semantic_goals_strict " nonce:str decl:ident : command => do
+  let name ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo decl
+  liftTermElabM <| generateGoals name (some nonce.getString) (some decl.getId) true
 
 end SemanticAnalysis

@@ -1,0 +1,28 @@
+{
+  "lean_version": "Lean (version 4.24.0, x86_64-w64-windows-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)",
+  "lean": "lean",
+  "project": ".",
+  "paths": [
+    "build"
+  ],
+  "module": "AuditDemo",
+  "requested": [],
+  "mode": "source",
+  "sources": [
+    {
+      "module": "AuditDemo",
+      "source": "examples/AuditDemo.lean",
+      "sha256": "10c4e443e43f1d528a1f24707bf479889ed2af398efd3c8b1e461d12625ffc26",
+      "olean_sha256": "332827acca6f10c7bf1e86b3be329202cb4256dcb3911f5e54c5338f53db737f"
+    }
+  ],
+  "timeout": 120,
+  "references": true,
+  "budget": 4096,
+  "outputs": {
+    "AuditDemo.change": "result",
+    "AuditDemo.changeChecked": "result"
+  },
+  "verification": "lean",
+  "portable_snapshot": true
+}

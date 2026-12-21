@@ -154,10 +154,60 @@ end Probe
             ("ProofCases.impossible", "premise"): "always_false",
             ("ProofCases.impossible", "conclusion"): "empty_domain"})
         self.assertEqual(calls["ProofCases.constrained", "conclusion"]["assumptions"], [1])
+        constrained = report["results"][calls["ProofCases.constrained", "conclusion"]["wrapper"]]
+        data = next(g for g in constrained["goals"] if g["parameter_index"] == 0)
+        self.assertEqual((data["status"], data["comparison"]), ("valid", "proof_guarded"))
         self.assertEqual(calls["ProofCases.impossible", "premise"]["assumptions"], [])
         self.assertEqual(calls["ProofCases.cancelled", "conclusion"]["arguments"], ["a - a", "a"])
         self.assertTrue(all(c["whole_clause"] for c in calls.values()))
         self.assertIn("该前提无法满足", (out / "report.md").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(BLASTER and Z3, "set SA_BLASTER and SA_Z3")
+    def test_valid_clip_day(self):
+        prefix = "Std.Time.Month.Ordinal"
+        out = self.invoke("--module", "Std.Time.Date.Unit.Month", "--theorem", prefix + ".valid_clipDay",
+                          "--contexts", "--blaster-path", BLASTER, "--z3", Z3, "--jobs", 2,
+                          "--no-test-fallback")
+        report = read(out / "report.json")
+        # The nested clipDay call is also recorded, but returns data.
+        call, = [c for c in report["theorems"][0]["calls"] if c["wrapper"]]
+        self.assertEqual(call["callee"], prefix + ".Valid")
+        self.assertEqual(call["status"], "always_true")
+        # Human labels. The predicate varies on raw dates, and is always
+        # true on clipped dates. Every input can change days or clipDay.
+        def indep(n, status):
+            return {("independent", i): status for i in range(n)}
+
+        expected = {
+            prefix: {("constant", None): "valid"},
+            prefix + ".Valid": {("always_true", None): "falsified", ("always_false", None): "falsified",
+                                **indep(3, "falsified")},
+            prefix + ".days": {("constant", None): "falsified", **indep(2, "falsified")},
+            prefix + ".clipDay": {("constant", None): "falsified", **indep(3, "falsified")},
+            call["wrapper"]: {("always_true", None): "valid", ("always_false", None): "falsified",
+                              **indep(3, "valid")},
+        }
+        self.assertEqual(set(report["results"]), set(expected))
+        for name, labels in expected.items():
+            case = out / "analysis" / report["results"][name]["directory"]
+            results = read(case / "results.json")
+            actual = {(g["kind"], g["parameter_index"]): g["status"] for g in results}
+            self.assertEqual(actual, labels, name)
+            for g in results:
+                self.assertNotIn("testing", g)
+                if name == prefix:
+                    self.assertEqual(g["result_source"], "backend")
+                    continue
+                self.assertEqual(g["result_source"], "finite_smt")
+                self.assertIn("Subtype", g["backend_reason"])
+                self.assertIn("Subtype", (case / g["log"]).read_text(encoding="utf-8"))
+                evidence = g["finite_smt"]
+                self.assertEqual(evidence["rows"], 24 if name.endswith(".days") else 744)
+                if name == call["wrapper"]:
+                    self.assertIn("@" + name + " leap month day", g["goal"])
+                if name == prefix + ".Valid" and g["parameter_index"] == 0:
+                    self.assertEqual(evidence["witness"], [{"inputs": [False, 2, 29], "output": False},
+                                                           {"inputs": [True, 2, 29], "output": True}])
 
     def test_nested_calls_and_unsupported_binders(self):
         src = self.project / "Statements.lean"

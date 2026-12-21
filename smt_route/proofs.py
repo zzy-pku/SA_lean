@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,57 +9,10 @@ import secrets
 import sys
 
 from . import batch
-from .analyze import IDENT, lake_environment, run, valid_name
+from .lean_env import IDENT, ROOT, checked, lake_environment, save, source_build, valid_name
 from .proof_report import write_reports
 
-ROOT = Path(__file__).resolve().parent
 ROLES = {"conclusion", "premise", "parameter_type", "proof", "definition", "type"}
-
-
-def save(path, data):
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-
-def checked(cmd, cwd, env, log, timeout):
-    try:
-        result = run(cmd, cwd=cwd, env=env, timeout=timeout)
-    except RuntimeError as exc:
-        log.write_text(str(exc), encoding="utf-8")
-        raise
-    log.write_text(result.stdout + result.stderr, encoding="utf-8")
-    if result.returncode:
-        raise RuntimeError(f"Lean command failed, see {log}")
-    return result.stdout
-
-
-def source_build(lean, root, module, project, build, env, out, timeout):
-    output = checked([lean, "--run", str(ROOT / "ProofImports.lean"), str(root), module],
-                     project, env, out / "imports.log", timeout)
-    order = json.loads(output)
-    if (not isinstance(order, list) or not order or order[-1] != module
-            or not all(isinstance(n, str) and IDENT.fullmatch(n) for n in order)
-            or len(set(order)) != len(order)):
-        raise ValueError("invalid import order or missing source module")
-    sources = {}
-    for name in order:
-        if name.split(".")[0].casefold() == "smt_route":
-            raise ValueError("reserved smt_route module name")
-        path = root.joinpath(*name.split(".")).with_suffix(".lean").resolve()
-        if not path.is_relative_to(root) or not path.is_file():
-            raise ValueError(f"invalid source path for {name}")
-        sources[name] = (path, hashlib.sha256(path.read_bytes()).hexdigest())
-    records = []
-    for i, (name, (path, digest)) in enumerate(sources.items()):
-        target = build.joinpath(*name.split(".")).with_suffix(".olean")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        checked([lean, f"--root={root}", "-o", str(target), str(path)], project, env,
-                out / f"build-{i:04d}.log", timeout)
-        records.append({"module": name, "source": str(path), "sha256": digest,
-                        "olean_sha256": hashlib.sha256(target.read_bytes()).hexdigest()})
-    for path, digest in sources.values():
-        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-            raise ValueError(f"source changed during compilation: {path}")
-    return records
 
 
 def local_modules(project, out, suffix=".lean"):

@@ -1,0 +1,4 @@
+'VerifyVerina.digit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VerifyVerina.empty_invalid' does not depend on any axioms
+'VerifyVerina.valid_unique' does not depend on any axioms
+'VerifyVerina.even_order' depends on axioms: [propext, Quot.sound]

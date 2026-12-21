@@ -1,0 +1,1111 @@
+{
+  "definitions": [
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.longest",
+        "findings": [
+          {
+            "assumptions": [],
+            "evidence": [
+              "要求成立 ∃ x, r = some x ∧ x ∈ xs ∧ ∀ (y : String), y ∈ xs → y.length ≤ x.length",
+              "剩余抽象状态数 1",
+              "xs 为非空列表",
+              "r 为 some",
+              "再要求不成立 r = none ↔ xs.length = 0",
+              "剩余抽象状态数 0"
+            ],
+            "expression": "∃ x, r = some x ∧ x ∈ xs ∧ ∀ (y : String), y ∈ xs → y.length ≤ x.length",
+            "instantiations": [],
+            "kind": "redundant_or",
+            "path": "body.lambda.lambda.or.right",
+            "reason": "该项不可能独自使析取成立，单独移除它不改变真假。",
+            "scope": "expression",
+            "status": "static",
+            "engine_status": "candidate"
+          }
+        ],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 1,
+          "max_states": 2,
+          "refinements": 29,
+          "splits": 3,
+          "visited": 33
+        }
+      },
+      "declaration": "AuditDemo.longest",
+      "influence": {
+        "findings": [],
+        "stats": {
+          "calls": 0,
+          "nodes": 0,
+          "opaque_nodes": 0,
+          "summaries": 0,
+          "summary_hits": 0,
+          "supported": false
+        }
+      },
+      "last_line": 11,
+      "line": 9,
+      "parameters": [
+        {
+          "name": "xs",
+          "samples": null,
+          "type": "List String",
+          "used": true
+        },
+        {
+          "name": "r",
+          "samples": null,
+          "type": "Option String",
+          "used": true
+        }
+      ],
+      "references": [
+        {
+          "axioms": [
+            "propext"
+          ],
+          "name": "AuditDemo.acceptsOutsider"
+        }
+      ]
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.longestChecked",
+        "findings": [],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 2,
+          "refinements": 30,
+          "splits": 2,
+          "visited": 33
+        }
+      },
+      "declaration": "AuditDemo.longestChecked",
+      "influence": {
+        "findings": [],
+        "stats": {
+          "calls": 0,
+          "nodes": 0,
+          "opaque_nodes": 0,
+          "summaries": 0,
+          "summary_hits": 0,
+          "supported": false
+        }
+      },
+      "last_line": 15,
+      "line": 13,
+      "parameters": [
+        {
+          "name": "xs",
+          "samples": null,
+          "type": "List String",
+          "used": true
+        },
+        {
+          "name": "r",
+          "samples": null,
+          "type": "Option String",
+          "used": true
+        }
+      ],
+      "references": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "name": "AuditDemo.rejectsOutsider"
+        }
+      ]
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.lowerBound",
+        "findings": [
+          {
+            "assumptions": [],
+            "evidence": [
+              "要求成立 8 ≤ n",
+              "剩余抽象状态数 1",
+              "n ≥ 8",
+              "再要求不成立 3 ≤ n",
+              "剩余抽象状态数 0"
+            ],
+            "expression": "3 ≤ n",
+            "instantiations": [],
+            "kind": "redundant_and",
+            "path": "body.lambda.and.right",
+            "reason": "另一项成立时该项必成立，单独移除它不改变合取的真假。",
+            "scope": "expression",
+            "status": "static",
+            "engine_status": "candidate"
+          }
+        ],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 1,
+          "max_states": 1,
+          "refinements": 4,
+          "splits": 0,
+          "visited": 10
+        }
+      },
+      "declaration": "AuditDemo.lowerBound",
+      "influence": {
+        "findings": [],
+        "stats": {
+          "calls": 0,
+          "nodes": 3,
+          "opaque_nodes": 2,
+          "summaries": 1,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 24,
+      "line": 24,
+      "parameters": [
+        {
+          "name": "n",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Nat",
+          "used": true
+        }
+      ],
+      "references": []
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.emptyGuard",
+        "findings": [
+          {
+            "assumptions": [],
+            "evidence": [
+              "要求前提成立 n < 3 ∧ 5 ≤ n",
+              "剩余抽象状态数 0"
+            ],
+            "expression": "n < 3 ∧ 5 ≤ n",
+            "instantiations": [],
+            "kind": "vacuous_implication",
+            "path": "body.lambda.premise",
+            "reason": "蕴含前提不可满足，后件无法影响该蕴含的真假。",
+            "scope": "expression",
+            "status": "static",
+            "engine_status": "candidate"
+          }
+        ],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 1,
+          "max_states": 1,
+          "refinements": 7,
+          "splits": 0,
+          "visited": 11
+        }
+      },
+      "declaration": "AuditDemo.emptyGuard",
+      "influence": {
+        "findings": [],
+        "stats": {
+          "calls": 0,
+          "nodes": 1,
+          "opaque_nodes": 1,
+          "summaries": 1,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 25,
+      "line": 25,
+      "parameters": [
+        {
+          "name": "n",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Nat",
+          "used": true
+        }
+      ],
+      "references": []
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.shipping",
+        "findings": [
+          {
+            "assumptions": [
+              "weight ≥ 5"
+            ],
+            "evidence": [
+              "路径前提 weight ≥ 5",
+              "weight ≥ 5",
+              "要求条件成立 weight < 3",
+              "剩余抽象状态数 0"
+            ],
+            "expression": "100",
+            "instantiations": [],
+            "kind": "dead_branch",
+            "path": "body.lambda.then.then",
+            "reason": "在所列路径前提下，条件不可能成立，该分支不可达。",
+            "scope": "path",
+            "status": "static",
+            "engine_status": "candidate"
+          }
+        ],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 1,
+          "max_states": 1,
+          "refinements": 4,
+          "splits": 0,
+          "visited": 17
+        }
+      },
+      "declaration": "AuditDemo.shipping",
+      "influence": {
+        "findings": [],
+        "stats": {
+          "calls": 0,
+          "nodes": 9,
+          "opaque_nodes": 2,
+          "summaries": 1,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 28,
+      "line": 27,
+      "parameters": [
+        {
+          "name": "weight",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        }
+      ],
+      "references": []
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.credit",
+        "findings": [],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 0,
+          "splits": 0,
+          "visited": 5
+        }
+      },
+      "declaration": "AuditDemo.credit",
+      "influence": {
+        "findings": [],
+        "stats": {
+          "calls": 0,
+          "nodes": 3,
+          "opaque_nodes": 0,
+          "summaries": 1,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 30,
+      "line": 30,
+      "parameters": [
+        {
+          "name": "price",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        },
+        {
+          "name": "fee",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        }
+      ],
+      "references": []
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.debit",
+        "findings": [],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 0,
+          "splits": 0,
+          "visited": 5
+        }
+      },
+      "declaration": "AuditDemo.debit",
+      "influence": {
+        "findings": [],
+        "stats": {
+          "calls": 0,
+          "nodes": 3,
+          "opaque_nodes": 0,
+          "summaries": 1,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 31,
+      "line": 31,
+      "parameters": [
+        {
+          "name": "total",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        },
+        {
+          "name": "fee",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        }
+      ],
+      "references": []
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.payable",
+        "findings": [],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 0,
+          "splits": 0,
+          "visited": 7
+        }
+      },
+      "declaration": "AuditDemo.payable",
+      "influence": {
+        "findings": [
+          {
+            "evidence": [
+              "代入 AuditDemo.credit 的摘要 price + fee",
+              "代入 AuditDemo.debit 的摘要 total - fee",
+              "按形参位置替换实参，将 AuditDemo.debit (AuditDemo.credit price fee) fee 化简为 price",
+              "AuditDemo.payable 的返回摘要为 price",
+              "复核目标 ∀ (price fee sa_alternative : Int), AuditDemo.payable price fee = AuditDemo.payable price sa_alternative",
+              "证明文件 verify-0007/proof-002.lean"
+            ],
+            "expression": "AuditDemo.debit (AuditDemo.credit price fee) fee",
+            "kind": "independent",
+            "parameter": "fee",
+            "parameter_index": 1,
+            "path": "body",
+            "reason": "参数 fee 出现在定义体中，但化简后的返回值不再依赖它。",
+            "status": "kernel",
+            "engine_status": "proved",
+            "variation": {
+              "left": [
+                "0",
+                "0"
+              ],
+              "right": [
+                "0",
+                "1"
+              ],
+              "source": "closed_builtin_arguments"
+            }
+          }
+        ],
+        "stats": {
+          "calls": 2,
+          "nodes": 11,
+          "opaque_nodes": 0,
+          "summaries": 3,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 33,
+      "line": 33,
+      "parameters": [
+        {
+          "name": "price",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        },
+        {
+          "name": "fee",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        }
+      ],
+      "references": [],
+      "verification": {
+        "directory": "verify-0007",
+        "results": [
+          {
+            "status": "valid",
+            "source": "proof-002.lean",
+            "goal": "∀ (price fee sa_alternative : Int), AuditDemo.payable price fee = AuditDemo.payable price sa_alternative",
+            "kind": "independent",
+            "parameter_index": 1,
+            "comparison": "ordinary",
+            "axioms": [
+              "propext"
+            ],
+            "result_source": "lean_kernel",
+            "data_parameter": true
+          }
+        ]
+      }
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.payableChecked",
+        "findings": [],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 0,
+          "splits": 0,
+          "visited": 10
+        }
+      },
+      "declaration": "AuditDemo.payableChecked",
+      "influence": {
+        "findings": [],
+        "stats": {
+          "calls": 2,
+          "nodes": 13,
+          "opaque_nodes": 0,
+          "summaries": 3,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 34,
+      "line": 34,
+      "parameters": [
+        {
+          "name": "price",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        },
+        {
+          "name": "fee",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        }
+      ],
+      "references": []
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.check",
+        "findings": [],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 4,
+          "splits": 0,
+          "visited": 21
+        }
+      },
+      "declaration": "AuditDemo.check",
+      "influence": {
+        "findings": [
+          {
+            "evidence": [
+              "合并同类项，将 amount + 2 * noise - noise - noise 化简为 amount",
+              "AuditDemo.check 的返回摘要为 ((mode = 0) ∨ (amount = 7))",
+              "复核目标 ∀ (mode amount noise sa_alternative : Int),\n  AuditDemo.check mode amount noise ↔ AuditDemo.check mode amount sa_alternative",
+              "证明文件 verify-0009/proof-004.lean"
+            ],
+            "expression": "mode = 0 ∨ amount + 2 * noise - noise - noise = 7",
+            "kind": "independent",
+            "parameter": "noise",
+            "parameter_index": 2,
+            "path": "body",
+            "reason": "参数 noise 出现在定义体中，但化简后的返回值不再依赖它。",
+            "status": "kernel",
+            "engine_status": "proved",
+            "variation": {
+              "left": [
+                "0",
+                "0",
+                "0"
+              ],
+              "right": [
+                "0",
+                "0",
+                "1"
+              ],
+              "source": "closed_builtin_arguments"
+            }
+          }
+        ],
+        "stats": {
+          "calls": 0,
+          "nodes": 15,
+          "opaque_nodes": 0,
+          "summaries": 1,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 37,
+      "line": 36,
+      "parameters": [
+        {
+          "name": "mode",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        },
+        {
+          "name": "amount",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        },
+        {
+          "name": "noise",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        }
+      ],
+      "references": [],
+      "verification": {
+        "directory": "verify-0009",
+        "results": [
+          {
+            "status": "valid",
+            "source": "proof-004.lean",
+            "goal": "∀ (mode amount noise sa_alternative : Int),\n  AuditDemo.check mode amount noise ↔ AuditDemo.check mode amount sa_alternative",
+            "kind": "independent",
+            "parameter_index": 2,
+            "comparison": "ordinary",
+            "axioms": [
+              "Classical.choice",
+              "propext",
+              "Quot.sound"
+            ],
+            "result_source": "lean_kernel",
+            "data_parameter": true
+          }
+        ]
+      }
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.bypass",
+        "findings": [],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 0,
+          "splits": 0,
+          "visited": 20
+        }
+      },
+      "declaration": "AuditDemo.bypass",
+      "influence": {
+        "findings": [
+          {
+            "evidence": [
+              "合并同类项，将 amount + 2 * noise - noise - noise 化简为 amount",
+              "合并同类项，将 a + b + (a - b) 化简为 2 * a",
+              "合并同类项，将 a + b + (a - b) - 2 * a 化简为 0",
+              "代入 AuditDemo.check 的摘要 ((mode = 0) ∨ (amount = 7))",
+              "按形参位置替换实参，将 AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c 化简为 True",
+              "AuditDemo.bypass 的返回摘要为 True",
+              "复核目标 ∀ (a b c sa_alternative : Int), AuditDemo.bypass a b c ↔ AuditDemo.bypass sa_alternative b c",
+              "证明文件 verify-0010/proof-002.lean"
+            ],
+            "expression": "AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c",
+            "kind": "independent",
+            "parameter": "a",
+            "parameter_index": 0,
+            "path": "body",
+            "reason": "参数 a 出现在定义体中，但化简后的返回值不再依赖它。",
+            "status": "kernel",
+            "engine_status": "proved",
+            "variation": {
+              "left": [
+                "0",
+                "0",
+                "0"
+              ],
+              "right": [
+                "1",
+                "0",
+                "0"
+              ],
+              "source": "closed_builtin_arguments"
+            }
+          },
+          {
+            "evidence": [
+              "合并同类项，将 amount + 2 * noise - noise - noise 化简为 amount",
+              "合并同类项，将 a + b + (a - b) 化简为 2 * a",
+              "合并同类项，将 a + b + (a - b) - 2 * a 化简为 0",
+              "代入 AuditDemo.check 的摘要 ((mode = 0) ∨ (amount = 7))",
+              "按形参位置替换实参，将 AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c 化简为 True",
+              "AuditDemo.bypass 的返回摘要为 True",
+              "复核目标 ∀ (a b c sa_alternative : Int), AuditDemo.bypass a b c ↔ AuditDemo.bypass a sa_alternative c",
+              "证明文件 verify-0010/proof-003.lean"
+            ],
+            "expression": "AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c",
+            "kind": "independent",
+            "parameter": "b",
+            "parameter_index": 1,
+            "path": "body",
+            "reason": "参数 b 出现在定义体中，但化简后的返回值不再依赖它。",
+            "status": "kernel",
+            "engine_status": "proved",
+            "variation": {
+              "left": [
+                "0",
+                "0",
+                "0"
+              ],
+              "right": [
+                "0",
+                "1",
+                "0"
+              ],
+              "source": "closed_builtin_arguments"
+            }
+          },
+          {
+            "evidence": [
+              "合并同类项，将 amount + 2 * noise - noise - noise 化简为 amount",
+              "合并同类项，将 a + b + (a - b) 化简为 2 * a",
+              "合并同类项，将 a + b + (a - b) - 2 * a 化简为 0",
+              "代入 AuditDemo.check 的摘要 ((mode = 0) ∨ (amount = 7))",
+              "按形参位置替换实参，将 AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c 化简为 True",
+              "AuditDemo.bypass 的返回摘要为 True",
+              "复核目标 ∀ (a b c sa_alternative : Int), AuditDemo.bypass a b c ↔ AuditDemo.bypass a b sa_alternative",
+              "证明文件 verify-0010/proof-004.lean"
+            ],
+            "expression": "AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c",
+            "kind": "independent",
+            "parameter": "c",
+            "parameter_index": 2,
+            "path": "body",
+            "reason": "参数 c 出现在定义体中，但化简后的返回值不再依赖它。",
+            "status": "kernel",
+            "engine_status": "proved",
+            "variation": {
+              "left": [
+                "0",
+                "0",
+                "0"
+              ],
+              "right": [
+                "0",
+                "0",
+                "1"
+              ],
+              "source": "closed_builtin_arguments"
+            }
+          },
+          {
+            "evidence": [
+              "合并同类项，将 amount + 2 * noise - noise - noise 化简为 amount",
+              "合并同类项，将 a + b + (a - b) 化简为 2 * a",
+              "合并同类项，将 a + b + (a - b) - 2 * a 化简为 0",
+              "代入 AuditDemo.check 的摘要 ((mode = 0) ∨ (amount = 7))",
+              "按形参位置替换实参，将 AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c 化简为 True",
+              "AuditDemo.bypass 的返回摘要为 True",
+              "复核目标 ∀ (a b c : Int), AuditDemo.bypass a b c",
+              "证明文件 verify-0010/proof-000.lean"
+            ],
+            "expression": "AuditDemo.check (a + b + (a - b) - 2 * a) (a + b) c",
+            "kind": "always_true",
+            "path": "body",
+            "reason": "对任意输入，谓词化简为 True。",
+            "status": "kernel",
+            "engine_status": "proved"
+          }
+        ],
+        "stats": {
+          "calls": 1,
+          "nodes": 31,
+          "opaque_nodes": 0,
+          "summaries": 2,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 40,
+      "line": 39,
+      "parameters": [
+        {
+          "name": "a",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        },
+        {
+          "name": "b",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        },
+        {
+          "name": "c",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Int",
+          "used": true
+        }
+      ],
+      "references": [],
+      "verification": {
+        "directory": "verify-0010",
+        "results": [
+          {
+            "status": "valid",
+            "source": "proof-000.lean",
+            "goal": "∀ (a b c : Int), AuditDemo.bypass a b c",
+            "kind": "always_true",
+            "parameter_index": null,
+            "comparison": "ordinary",
+            "axioms": [
+              "propext",
+              "Quot.sound"
+            ],
+            "result_source": "lean_kernel",
+            "data_parameter": false
+          },
+          {
+            "status": "valid",
+            "source": "proof-002.lean",
+            "goal": "∀ (a b c sa_alternative : Int), AuditDemo.bypass a b c ↔ AuditDemo.bypass sa_alternative b c",
+            "kind": "independent",
+            "parameter_index": 0,
+            "comparison": "ordinary",
+            "axioms": [
+              "Classical.choice",
+              "propext",
+              "Quot.sound"
+            ],
+            "result_source": "lean_kernel",
+            "data_parameter": true
+          },
+          {
+            "status": "valid",
+            "source": "proof-003.lean",
+            "goal": "∀ (a b c sa_alternative : Int), AuditDemo.bypass a b c ↔ AuditDemo.bypass a sa_alternative c",
+            "kind": "independent",
+            "parameter_index": 1,
+            "comparison": "ordinary",
+            "axioms": [
+              "Classical.choice",
+              "propext",
+              "Quot.sound"
+            ],
+            "result_source": "lean_kernel",
+            "data_parameter": true
+          },
+          {
+            "status": "valid",
+            "source": "proof-004.lean",
+            "goal": "∀ (a b c sa_alternative : Int), AuditDemo.bypass a b c ↔ AuditDemo.bypass a b sa_alternative",
+            "kind": "independent",
+            "parameter_index": 2,
+            "comparison": "ordinary",
+            "axioms": [
+              "Classical.choice",
+              "propext",
+              "Quot.sound"
+            ],
+            "result_source": "lean_kernel",
+            "data_parameter": true
+          }
+        ]
+      }
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.change",
+        "findings": [],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 0,
+          "splits": 0,
+          "visited": 5
+        }
+      },
+      "declaration": "AuditDemo.change",
+      "influence": {
+        "findings": [],
+        "stats": {
+          "calls": 0,
+          "nodes": 1,
+          "opaque_nodes": 1,
+          "summaries": 1,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 43,
+      "line": 43,
+      "parameters": [
+        {
+          "name": "paid",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Nat",
+          "used": true
+        },
+        {
+          "name": "result",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Nat",
+          "used": true
+        }
+      ],
+      "references": [],
+      "ambiguity": {
+        "status": "found",
+        "findings": [
+          {
+            "kind": "ambiguous_output",
+            "status": "witness",
+            "expression": "AuditDemo.change",
+            "path": "output.result",
+            "reason": "同一组输入存在两个满足原规格的不同输出。若题意允许多解，该行为可符合预期。",
+            "evidence": [
+              "固定输入 paid = 1",
+              "Lean 执行接受 result = 0",
+              "Lean 执行接受 result = 1"
+            ]
+          }
+        ],
+        "stats": {
+          "budget": 4096,
+          "accepted": 3,
+          "possible": 36,
+          "tested": 8,
+          "visited": 2
+        },
+        "engine": "bounded_lean_evaluation",
+        "output_parameter": "result",
+        "source": "ambiguity.lean",
+        "log": "ambiguity.log",
+        "witness": {
+          "inputs": [
+            {
+              "name": "paid",
+              "type": "Nat",
+              "value": 1
+            }
+          ],
+          "output_name": "result",
+          "output_type": "Nat",
+          "outputs": [
+            0,
+            1
+          ]
+        },
+        "directory": "output-0011"
+      }
+    },
+    {
+      "axioms": [],
+      "clauses": {
+        "declaration": "AuditDemo.changeChecked",
+        "findings": [],
+        "stats": {
+          "budget_hits": 0,
+          "findings": 0,
+          "max_states": 1,
+          "refinements": 0,
+          "splits": 0,
+          "visited": 8
+        }
+      },
+      "declaration": "AuditDemo.changeChecked",
+      "influence": {
+        "findings": [],
+        "stats": {
+          "calls": 0,
+          "nodes": 5,
+          "opaque_nodes": 1,
+          "summaries": 1,
+          "summary_hits": 0,
+          "supported": true
+        }
+      },
+      "last_line": 44,
+      "line": 44,
+      "parameters": [
+        {
+          "name": "paid",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Nat",
+          "used": true
+        },
+        {
+          "name": "result",
+          "samples": [
+            "0",
+            "1"
+          ],
+          "type": "Nat",
+          "used": true
+        }
+      ],
+      "references": [],
+      "ambiguity": {
+        "status": "unknown",
+        "findings": [],
+        "stats": {
+          "budget": 4096,
+          "accepted": 6,
+          "possible": 36,
+          "tested": 36,
+          "visited": 6
+        },
+        "engine": "bounded_lean_evaluation",
+        "output_parameter": "result",
+        "source": "ambiguity.lean",
+        "log": "ambiguity.log",
+        "reason": "已检查的样本中未发现多个输出，不能据此推断唯一性。",
+        "directory": "output-0012"
+      }
+    }
+  ],
+  "excluded": 0,
+  "module": "AuditDemo",
+  "schema_version": 1,
+  "errors": [],
+  "manifest": {
+    "lean_version": "Lean (version 4.24.0, x86_64-w64-windows-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)",
+    "lean": "lean",
+    "project": ".",
+    "paths": [
+      "build"
+    ],
+    "module": "AuditDemo",
+    "requested": [],
+    "mode": "source",
+    "sources": [
+      {
+        "module": "AuditDemo",
+        "source": "examples/AuditDemo.lean",
+        "sha256": "10c4e443e43f1d528a1f24707bf479889ed2af398efd3c8b1e461d12625ffc26",
+        "olean_sha256": "332827acca6f10c7bf1e86b3be329202cb4256dcb3911f5e54c5338f53db737f"
+      }
+    ],
+    "timeout": 120,
+    "references": true,
+    "budget": 4096,
+    "outputs": {
+      "AuditDemo.change": "result",
+      "AuditDemo.changeChecked": "result"
+    },
+    "verification": "lean",
+    "portable_snapshot": true
+  },
+  "elapsed_seconds": 67.87,
+  "counts": {
+    "definitions": 13,
+    "findings": 11,
+    "errors": 0,
+    "by_kind": {
+      "redundant_or": 1,
+      "redundant_and": 1,
+      "vacuous_implication": 1,
+      "dead_branch": 1,
+      "independent": 5,
+      "always_true": 1,
+      "ambiguous_output": 1
+    }
+  }
+}

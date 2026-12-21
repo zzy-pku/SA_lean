@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SA Lean · 定义与规格审计</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f7;color:#183343;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif}
+main,nav{width:min(94%,960px);margin:auto}
+nav,header,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+nav{border-bottom:1px solid #ccd7db;padding:23px 0;font-size:14px}
+nav b{margin-right:auto;letter-spacing:.04em;font-size:18px}
+a,b,summary{color:#046761}a{ text-underline-offset:4px }
+h1,h2,li,p,pre,small{overflow-wrap:anywhere}
+h1{font-size:clamp(22px,4vw,38px);margin:26px 0 4px;line-height:1.24}
+.summary strong{font:600 21px ui-monospace,monospace}
+.muted,header span,small,details p,#num{color:#526979;font-size:14px}
+.bar{padding:12px 0;position:sticky;top:0;background:#f5f6f7;z-index:1}
+input,select{font:inherit;max-width:100%;padding:8px 12px;background:white;color:inherit;border:1px solid #b9c9ce;border-radius:6px}
+input{flex:1;min-width:150px}
+article{background:white;margin:14px 0;border:1px solid #dae3e5;border-radius:9px;padding:18px 24px}
+header{justify-content:space-between}
+h2{font:600 18px/1.5 ui-monospace,monospace;margin:0}
+section,details{border-top:1px solid #e2ebed;margin-top:14px;padding-top:14px}
+p,ol,pre{margin:8px 0}
+pre{font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;padding:13px 16px;background:#f0f5f5;border-left:3px solid #419384}
+ol{font-size:14px;padding-left:24px}
+li::marker{color:#527b80}
+.tag{display:inline-block;margin-left:6px;border-radius:4px;font-size:12px;background:#fff1d6;color:#824a02;padding:2px 8px}
+.kernel,.solver{background:#dff5ee;color:#075347}
+.witness{background:#e7eeff;color:#2b4c96}
+.error,.conflict{background:#ffe8e5;color:#922619;padding:6px}
+summary{cursor:pointer;font-size:14px}
+footer{margin:25px 0 60px;font-size:13px;color:#526979}
+@media(max-width:560px){.bar{gap:6px} article{padding:14px}input{width:100%}nav{gap:10px}}
+@media print{.bar,nav a{display:none}article{break-inside:avoid}}
+</style>
+<nav><b>SA Lean　/　定义与规格审计</b><a href="report.md">Markdown</a><a href="audit.json">JSON</a><a href="manifest.json">运行环境</a></nav>
+<main>
+<!--summary-->
+<div class="bar">
+<input id="query" type="search" placeholder="查找定义、表达式或证据" aria-label="查找报告">
+<select id="type" aria-label="筛选告警类型">
+<option value="all">全部定义</option><option value="alerts" selected>有告警的定义</option>
+<!--options--><option value="none">无告警的定义</option></select>
+<span id="num" aria-live="polite"></span>
+</div>
+<!--cards-->
+<footer>行号指向声明。子式路径标明检查位置。报告可离线查看，所有筛选均在本页执行。</footer>
+</main>
+<script>
+const q=document.querySelector('#query'), t=document.querySelector('#type');
+const rows=Array.from(document.querySelectorAll('article'));
+if(!rows.some(r=>r.dataset.kinds!=='none')) t.value='all';
+function refresh(){
+ let n=0;
+ for(const r of rows){
+  const k=r.dataset.kinds;
+  const show=t.value==='all'||(t.value==='alerts'?k!=='none':k.split(' ').includes(t.value));
+  r.hidden=!(show && r.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
+  if(!r.hidden)n++;
+ }
+ document.querySelector('#num').textContent='显示 '+n+' / '+rows.length;
+}
+q.addEventListener('input',refresh);
+t.addEventListener('change',refresh);
+refresh();
+</script>
+</html>

@@ -51,6 +51,10 @@ def goal_text(goal):
     label = goal["kind"]
     if label == "independent":
         label += f"[{goal['parameter_index']} {goal['parameter_name']}]"
+        if goal.get("parameter_role") in ("proof", "type", "instance"):
+            label += f" ({goal['parameter_role']})"
+    if goal.get("comparison") not in (None, "ordinary"):
+        label += f" [{goal['comparison']}]"
     source = goal.get("result_source")
     return f"{label}={goal['status']}" + (f" ({source})" if source else "")
 
@@ -60,7 +64,17 @@ def describe(goal):
     if status not in {"valid", "falsified"}:
         return "未运行" if status == "not_run" else "未解决"
     if goal["kind"] == "independent":
+        if goal.get("parameter_role") == "proof" and status == "valid":
+            return "同一命题的证明无影响"
+        if goal.get("comparison") == "heterogeneous_fiberwise" and status == "valid":
+            return "仅在 HEq 约束下独立"
+        if goal.get("comparison") in ("shared_value", "shared_value_projected", "projected"):
+            return "按底层值比较时独立" if status == "valid" else "按底层值比较时有影响"
+        if goal.get("comparison") == "proof_guarded":
+            return "合法输入间独立" if status == "valid" else "合法输入间有影响"
         return "参数独立" if status == "valid" else "参数有影响"
+    if goal.get("comparison") == "projected":
+        return "底层值恒定" if status == "valid" else "底层值可变"
     prop = {"always_true": "恒真", "always_false": "恒假", "constant": "常值"}[goal["kind"]]
     if status == "valid":
         return prop
@@ -76,6 +90,13 @@ def evidence(record):
     for goal in record["goals"]:
         title = "空真" if empty and goal["status"] == "valid" else describe(goal)
         line = f"  - {title} · `{goal_text(goal)}`"
+        if goal.get("result_source") == "finite_smt":
+            data = goal["finite_smt"]
+            line += (f" · [完整表 {data['rows']} 行](analysis/{directory}/{data['table']})"
+                     f" · [SMT](analysis/{directory}/{data['query']})")
+            if data.get("witness"):
+                line += " · 反例 " + "，".join(
+                    f"`{json.dumps(r['inputs'])} → {json.dumps(r['output'])}`" for r in data["witness"])
         if goal["status"] in {"error", "unknown"}:
             log = goal.get("log")
             if log:

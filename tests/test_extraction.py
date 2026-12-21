@@ -82,9 +82,11 @@ end ShapeProbe
                     self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
                     goals = json.loads((out / "goals.json").read_text(encoding="utf-8"))
                     self.assertEqual(len(goals), expected_count)
-                    if name in ("implicit", "dependent"):
-                        self.assertTrue(any(g["comparison"] == "heterogeneous_fiberwise" for g in goals))
+                    if name == "dependent":
+                        self.assertEqual(goals[1]["comparison"], "shared_value")
+                        self.assertEqual(goals[1]["parameter_count"], 2)
                     if name == "implicit":
+                        self.assertTrue(any(g["comparison"] == "heterogeneous_fiberwise" for g in goals))
                         self.assertTrue(any(b["binder_info"] in {"implicit", "instance"} for g in goals for b in g["binders"]))
 
     def test_export_alias_preserves_requested_and_canonical_names(self):

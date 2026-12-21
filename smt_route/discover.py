@@ -9,9 +9,9 @@ import secrets
 import sys
 
 if __package__:
-    from .analyze import run, valid_name
+    from .lean_env import run, valid_name
 else:
-    from analyze import run, valid_name
+    from lean_env import run, valid_name
 
 ROOT = Path(__file__).resolve().parent
 

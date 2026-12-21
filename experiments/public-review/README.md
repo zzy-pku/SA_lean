@@ -1,10 +1,20 @@
 # 公开仓库扫描与人工复核
 
-[逐项复核表](逐项复核.csv) · [CLEVER 逐题证据](clever/README.md) · [VERINA 逐题证据](verina/README.md) · [Lean 和 Mathlib](library/README.md) · [课程报告](../../docs/课程项目报告.md)
+[逐项复核表](逐项复核.csv) · [CLEVER 逐题证据](clever/README.md) · [VERINA 逐题证据](verina/README.md) · [Lean 和 Mathlib](library/README.md) · [课程报告中的六个案例](../../docs/课程项目报告.md#43-公开案例与对照)
 
 本轮从 4 个公开仓库的固定版本中筛出 **22 个候选**。按题目或声明去重后，确认 15 份参考规格与题意冲突，排除 6 项，保留 1 项待确认。**其中 10 份由 SA Lean 直接定位，另 5 份由人工阅读告警所在定义时发现。** 15 份都来自基准题库。Lean 与 Mathlib 样本中未确认功能错误。
 
 原课程实验已确认 C12 和 B34。扣除这两题，本轮为项目补充 **13 个案例，其中 8 个由工具直接定位**。这个数字表示相对本项目此前记录的增量。上游已有公开讨论，不能据此主张首次发现。
+
+## 如何判断一项错误是否由工具发现
+
+先看原始告警或执行见证是否直接指向错误行为，再看证明由谁写出。下表给出课程报告中六题的原始记录。自动发现问题后仍可能需要手写证明。
+
+| 发现方式 | 原始记录 | 后续核验 |
+| --- | --- | --- |
+| 自动找到同一输入的相反答案或不同排列 | [CLEVER 72](clever/evidence.json#L603-L626)、[VERINA 34](verina/evidence.json#L1046-L1078) | 对照上游样例和保序要求，用 Lean 核对实现与错误答案 |
+| 自动指出控制关键检查的前提互相矛盾 | [CLEVER 85](clever/evidence.json#L1091-L1116)、[CLEVER 126](clever/evidence.json#L1299-L1396)、[CLEVER 45](clever/evidence.json#L793-L852) | 126 的全称证明由工具生成，85 和 45 的全称证明为手写 |
+| 人工阅读同一份规格时另发现问题 | [CLEVER 122](clever/evidence.json#L1244-L1291) 仅报告自然数下界冗余 | 人工发现规格强制要求存在合格项，[证明一类合法输入无解](clever/ManualReview.lean#L203-L209) |
 
 ## 为什么第 72 题值得复核
 

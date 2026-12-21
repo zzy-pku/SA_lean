@@ -1,54 +1,62 @@
-# SA Lean
+# SA Lean · 检查 Lean 4 规格能否排除错误答案
 
-Lean 4 定义与规格分析工具 · [课程项目报告](docs/课程项目报告.md) · [运行指南](docs/审计命令.md) · [代码导读](smt_route/README.md) · [示例报告](docs/示例报告/report.md)
+**三角形的底是 5，高是 3。明明面积是 7.5，为什么一个永远返回 0 的程序也能通过正确性证明？**
 
-**SA Lean 检查 Lean 4 的 `def` 和 `abbrev`，定位失效参数、冗余条件、矛盾前提和不可达分支。** 对预期只有一个正确答案的程序，还可以执行后置条件，寻找同一输入下两份不同的合格输出。
+在 [CLEVER 第 45 题](https://github.com/trishullab/clever/blob/8348039a7ff7730a126d761e71d0439735eeb3e2/src/lean4/human_eval/problem_45.lean#L3-L29)的 Lean 规格中，少了一对括号，导致底不为零时根本不会检查面积公式。Lean 可以证明程序满足写下的条件，即使这些条件漏掉了题目的关键要求。
 
-## 运行演示
+**SA Lean 是一个面向 Lean 4 的静态分析工具。** 它读取 `.lean` 文件，检查规格（specification，即判断程序输出是否合格的条件）和普通函数定义。它能指出哪些条件永远不起作用、哪些参数改变了也不影响结果，还能尝试找出同一输入下两个都能通过检查的答案。
 
-需要 Python 3.10+ 和 [Lean 4.24.0](lean-toolchain)。默认演示只用 Python 标准库和 Lean 自带的库。请在仓库根目录运行，只分析可信源码。Lean 的编译与求值可以执行项目代码。
+[课程报告](docs/课程项目报告.md) · [六个公开案例](docs/课程项目报告.md#43-公开案例与对照) · [运行指南](docs/审计命令.md) · [代码导读](smt_route/README.md) · [示例报告](docs/示例报告/report.md)
+
+## 跑一遍三角形示例
+
+在仓库根目录使用 Python 3.10+ 和 [Lean 4.24.0](lean-toolchain)。这个例子只用标准库，无需 Mathlib 或 Z3。请只分析可信源码，Lean 在编译和求值时可以执行代码。
 
 ```sh
-python -m smt_route.audit --demo
+python -m smt_route.audit --file examples/Triangle.lean
 ```
 
-Lean 不在 PATH 时，使用 `--lean` 指定可执行文件的完整路径。运行结束后，打开终端打印的 `report.html` 即可离线筛选。也可以直接阅读随包的 [Markdown 报告](docs/示例报告/report.md)，或在本地打开 [HTML 快照](docs/示例报告/report.html)。
+[示例源码](examples/Triangle.lean)把原题简化为两个条件。`a` 是底，`h` 是高，`r` 是程序返回的面积。`→` 表示“如果……那么……”，`∧` 表示“并且”。
 
-**预期结果为 13 个定义，8 个有告警，共 11 条，执行异常为 0。** 在页面选择“全部定义”，搜索下面任意一组名称即可比较原版和对照版。
+```lean
+-- 原规格
+a = 0 → r = 0 ∧ (a ≠ 0 → (2 * r) / a = h)
 
-| 搜索词 | 工具发现了什么 | 改动后的对照 |
+-- 加上括号后，两种情况各自约束面积
+(a = 0 → r = 0) ∧ (a ≠ 0 → (2 * r) / a = h)
+```
+
+打开终端给出的 `report.html`。两个定义共触发 **2 条告警**，都在 `Triangle.original` 上。
+
+- **蕴含前提矛盾**　进入第二条公式前已经假定 `a = 0`，此时 `a ≠ 0` 不可能成立。
+- **冗余合取项**　删掉包含高度 `h` 的整条公式，规格的真假也不会改变。底为 5 时，原条件对任意面积都成立。
+
+切到“全部定义”查看 `Triangle.corrected`，本轮没有告警。示例还附有手写的 Lean 证明，确认恒零程序对所有输入都满足原规格。对底 5、高 3 的例子，修改后的规格拒绝 `0`，接受 `7.5`。
+
+## 六个公开案例
+
+| 参考规格 | 题意和实际检查之间的差距 | 如何确认 |
 | --- | --- | --- |
-| `longest` | 输入 `["a","bbb"]` 时，规格接受不在列表里的 `some "xx"`。要求结果来自列表的条件没有起作用 | `longestChecked` 要求非空列表必须检查内容，拒绝该结果 |
-| `payable` | `fee` 由一个函数加上，又被另一个函数减掉，最后只剩 `price` | `payableChecked` 保留一次收费 |
-| `change` | 付款金额为 1 时，0 和 1 都满足原后置条件 | `changeChecked` 在 36 组样本中没有找到第二种结果 |
+| [CLEVER 72](experiments/public-review/clever/WillFly.lean#L25-L60) | 原实现有完整的正确性证明，恒返回 `false` 的错误实现也满足同一规格 | 自动找到相反答案，复核两个实现的证明 |
+| [CLEVER 85](experiments/public-review/clever/ManualReview.lean#L35-L43) | 求和条件嵌套出错，任意实现都能通过 | 静态告警，人工写出全称证明 |
+| [CLEVER 126](experiments/public-review/clever/Automatic126.lean#L3-L9) | 判断列表是否有序的规格恒真 | 工具自动生成证明，Lean 内核核验 |
+| [CLEVER 45](experiments/public-review/clever/ManualReview.lean#L20-L33) | 三角形面积恒为零也满足全部要求 | 静态告警，人工证明原规格只检查底为零的情况 |
+| [CLEVER 122](experiments/public-review/clever/ManualReview.lean#L115-L123) | 对 `[111]` 的前 1 项中至多两位的数求和，应得 `0`，却没有任何输出能通过 | 工具只报下界冗余，人工发现并证明无解 |
+| [VERINA 34](experiments/public-review/verina/ReviewVerina.lean#L20-L25) | 要保序过滤偶数，`#[0,0,2]` 却允许被打乱成 `#[0,2,0]` | 自动找到两份输出，逐一用 Lean 核验 |
 
-[演示源码](examples/AuditDemo.lean)还包含矛盾前提、不可达分支和恒真谓词。以上三组分别展示路径分析、跨函数依赖分析和有界输出搜索。告警是否属于缺陷取决于需求。例如，允许多解的规格可能完全合理。
+四个仓库共扫描 7,896 个定义。对 [22 个候选](experiments/public-review/逐项复核.csv)逐项核对题意，确认 15 份参考规格与题意冲突，其中工具直接定位 10 份，人工另发现 5 份。上表中只有 **CLEVER 122** 属于后者。[完整复核记录](experiments/public-review/README.md)说明了如何排除有意设计、非法输入等情况。
 
-## 检查自己的定义
+## 检查自己的 Lean 文件
 
 ```sh
-python -m smt_route.audit --file examples/DependencyCase.lean
+python -m smt_route.audit --file examples/AuditDemo.lean
+python -m smt_route.audit --file examples/AuditDemo.lean --decl AuditDemo.change --output-param AuditDemo.change:result
 ```
 
-将文件路径换成自己的 Lean 文件。默认扫描本模块中可见且安全的定义。`--decl DependencyCase.gate` 可将范围限定到一个声明。多模块工程和 Lake 构建见[选择分析范围](docs/审计命令.md#选择分析范围)。
+第一条命令扫描文件中的可见、安全的 `def` 和 `abbrev`，把路径换成自己的文件即可。第二条命令只检查 `AuditDemo.change`，并指定 `result` 为输出。
 
-| 想做的事 | 使用方法 |
-| --- | --- |
-| 复核全局性质 | 在演示或扫描命令后加 `--verify`。随包报告使用了此选项，6 个全局目标通过 Lean 核验 |
-| 检查输出是否唯一 | 对可执行后置条件追加 `--output-param 声明全名:输出参数名`，查看同一输入下两份合格输出 |
-| 从定理追踪定义 | 用 [`smt_route.proofs`](docs/进阶/证明依赖分析.md) 导出依赖图，`--scan-only` 无需求解器 |
-| 批量求解或接入 Z3 | 按[进阶指南](docs/进阶/README.md)配置 Lean-blaster 和 Z3 |
+这个例子只要求找零不超过付款额，付款 `1` 时 `0` 和 `1` 都能通过。**是否违反需求，取决于题目是否要求唯一答案。** 有限搜索没有找到第二个答案，也不能证明唯一。
 
-每次运行保留 `report.html`、`report.md`、`audit.json` 和 `manifest.json`。**静态告警、执行见证与内核证明的证据强度不同。** 子句诊断来自静态推断，有限枚举没有找到第二个输出时保留未判定。详见[结果解读](docs/审计命令.md#如何读结果)。
-
-## 仓库导航
-
-| 位置 | 用途 |
-| --- | --- |
-| [smt_route/](smt_route/README.md) | 分析器实现、模块依赖和对应测试 |
-| [examples/](examples/) | 演示源码、正反对照及批量输入 |
-| [tests/](tests/) | 回归测试、[人工标注](tests/expected_results.json)及两套评测入口 |
-| [experiments/](experiments/README.md) | CLEVER、VERINA 和 Erdos830 的独立复现方法，以及[四个公开仓库的扫描与人工复核](experiments/public-review/README.md) |
-| [docs/](docs/课程项目报告.md) | 课程报告、[逐项评测](docs/评测/全局性质.csv)、[公开案例证据](docs/评测/公开案例.json)与[进阶说明](docs/进阶/README.md) |
-
-运行日志和编译产物写入本地 `sa-output/`，不随源码分发。
+- 运行 `python -m smt_route.audit --demo` 可对照[三组修改前后的定义](docs/审计命令.md#运行完整演示)，包括跨函数抵消的手续费。加 `--verify` 可尝试用 Lean 证明全局性质。
+- 从[分析算法](docs/课程项目报告.md#3-分析器如何工作)了解工具如何推断，从[源码分工](smt_route/README.md)定位模块和[回归测试](tests/)。多模块项目、求解器与定理追踪见[运行指南](docs/审计命令.md)。
+- 每次运行在 `sa-output/` 下单独保存 `report.html`、`report.md`、`audit.json` 和 `manifest.json`。证据类型与使用限制见[如何读结果](docs/审计命令.md#如何读结果)。

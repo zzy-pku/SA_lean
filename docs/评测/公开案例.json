@@ -1,6 +1,90 @@
 {
   "lean_version": "4.24.0",
-  "note": "行号对应实验提取后的模块。文件名为复现时生成的相对路径，原始日志未包含在此摘要。",
+  "note": "public_review 是扩展扫描的索引，raw_result 和 proof 相对 evidence_root。下方 CLEVER、VERINA、Erdos830 保留早期定向实验数据，行号对应提取后的模块。两轮样本有重叠，不累加。",
+  "public_review": {
+    "report": "docs/课程项目报告.md#43-公开案例与对照",
+    "all_candidates": "experiments/public-review/逐项复核.csv",
+    "evidence_root": "experiments/public-review/",
+    "representative_cases": {
+      "CLEVER 72": {
+        "id": "C72",
+        "origin": "直接定位",
+        "tool_result": "同一非空输入允许 true 和 false",
+        "raw_result": "clever/evidence.json#L603-L626",
+        "conclusion": "原实现和恒假函数均对任意输入通过。上游样例 [3]、5 要求真。",
+        "verification": "重验原证明，另写恒假实现证明",
+        "proof": "clever/WillFly.lean",
+        "declarations": [
+          "correctness",
+          "alwaysFalse",
+          "permitted_on_true_case",
+          "different_answer"
+        ]
+      },
+      "CLEVER 85": {
+        "id": "C85",
+        "origin": "直接定位",
+        "tool_result": "蕴含前提矛盾，自动证明恒真返回 unknown",
+        "raw_result": "clever/evidence.json#L1091-L1116",
+        "conclusion": "任意实现通过。样例 [4,2,6,7] 应得 2，实际允许 0。",
+        "verification": "手写全称证明",
+        "proof": "clever/ManualReview.lean",
+        "declarations": [
+          "odd_index_arbitrary"
+        ]
+      },
+      "CLEVER 126": {
+        "id": "C126",
+        "origin": "直接定位",
+        "tool_result": "规格恒真，自动证明结果为 valid",
+        "raw_result": "clever/comparison.json#L5-L17",
+        "conclusion": "自动证明任意实现通过。未排序的 [1,3,2,4,5] 也允许返回真。",
+        "verification": "工具自动生成全称证明",
+        "proof": "clever/Automatic126.lean",
+        "declarations": [
+          "saAuditChecked_1fe27ad643a10000c4aeb015"
+        ]
+      },
+      "CLEVER 45": {
+        "id": "C45",
+        "origin": "直接定位",
+        "tool_result": "底非零的前提不可达，面积公式冗余",
+        "raw_result": "clever/evidence.json#L793-L852",
+        "conclusion": "底为 5、高为 3 时应得 7.5，恒零实现却对所有输入成立。",
+        "verification": "手写等价性证明和恒零实现证明",
+        "proof": "clever/ManualReview.lean",
+        "declarations": [
+          "area_iff",
+          "zero_area_always_accepted"
+        ]
+      },
+      "CLEVER 122": {
+        "id": "C122",
+        "origin": "人工发现",
+        "tool_result": "仅报告自然数下标 0 ≤ i 冗余",
+        "raw_result": "clever/evidence.json#L1244-L1291",
+        "conclusion": "前 1 项为 111，正确和为 0。规格要求一定有合格项，导致无解。",
+        "verification": "复核时另发现无解，手写无解证明",
+        "proof": "clever/ManualReview.lean",
+        "declarations": [
+          "no_small_entry",
+          "all_large_impossible"
+        ]
+      },
+      "VERINA 34": {
+        "id": "B34",
+        "origin": "直接定位",
+        "tool_result": "同一合法输入允许两种不同顺序",
+        "raw_result": "verina/evidence.json#L1046-L1078",
+        "conclusion": "保序过滤对 [0,0,2] 还允许 [0,2,0]，只检查了每个值首次出现的位置。",
+        "verification": "手写证明核对两份输出和参考实现",
+        "proof": "verina/ReviewVerina.lean",
+        "declarations": [
+          "even_order"
+        ]
+      }
+    }
+  },
   "CLEVER": {
     "repository": "trishullab/clever",
     "revision": "8348039a7ff7730a126d761e71d0439735eeb3e2",
